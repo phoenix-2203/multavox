@@ -1,0 +1,19 @@
+{
+  "name": "multavox",
+  "version": "1.0.0",
+  "description": "Quadratic funding on BNB Chain where one Agent ID is one backer",
+  "main": "index.js",
+  "scripts": {
+    "test": "hardhat test",
+    "test:fork": "FORK=1 hardhat test",
+    "deploy": "hardhat run scripts/deploy.js --network bsc"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "@nomicfoundation/hardhat-toolbox": "^5.0.0",
+    "@openzeppelin/contracts": "^5.6.1",
+    "hardhat": "^2.30.0"
+  }
+}
