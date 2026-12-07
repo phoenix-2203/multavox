@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Multavox: many voices, one match</title>
+<meta name="description" content="Back BNB Chain projects for free with your Agent ID. A matching pool follows how many different people back each project." />
+<style>
+  :root {
+    --bg: #0e1013; --panel: #16191e; --line: #262a31; --text: #eceef1; --muted: #9aa1ab;
+    --accent: #f3ba2f; --accent-ink: #1a1404; --good: #5fd39a;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  a { color: var(--accent); }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 0 20px; }
+  header { padding: 56px 0 28px; border-bottom: 1px solid var(--line); }
+  .brand { font-weight: 700; letter-spacing: .02em; color: var(--muted); font-size: 14px; text-transform: uppercase; }
+  h1 { font-size: clamp(30px, 5vw, 46px); line-height: 1.1; margin: 10px 0 14px; max-width: 18ch; }
+  h1 em { font-style: normal; color: var(--accent); }
+  .lead { color: var(--muted); max-width: 60ch; font-size: 18px; margin: 0; }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 28px 0 0; }
+  .stat { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+  .stat b { display: block; font-size: 26px; font-variant-numeric: tabular-nums; }
+  .stat span { color: var(--muted); font-size: 13px; }
+  section { padding: 36px 0; border-bottom: 1px solid var(--line); }
+  h2 { font-size: 22px; margin: 0 0 6px; }
+  .sub { color: var(--muted); margin: 0 0 20px; }
+  .round { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 20px; margin-bottom: 18px; }
+  .round-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; align-items: baseline; }
+  .round-head h3 { margin: 0; font-size: 20px; }
+  .pill { font-size: 12px; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
+  .pill.open { color: var(--good); border-color: #2b5a43; }
+  .meta { color: var(--muted); font-size: 14px; margin: 6px 0 14px; }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  th { text-align: left; font-weight: 500; color: var(--muted); font-size: 13px; padding: 8px 8px; border-bottom: 1px solid var(--line); }
+  td { padding: 12px 8px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .bar { height: 6px; background: #22262d; border-radius: 4px; margin-top: 6px; overflow: hidden; }
+  .bar i { display: block; height: 100%; background: var(--accent); }
+  button { font: inherit; cursor: pointer; border-radius: 8px; border: 1px solid var(--line); background: #20242b; color: var(--text); padding: 7px 12px; font-size: 14px; }
+  button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
+  button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 14px; }
+  pre { background: #0a0b0d; border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; overflow-x: auto; margin: 8px 0; white-space: pre-wrap; word-break: break-word; }
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .step { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px; }
+  .step b { color: var(--accent); }
+  .example { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .note { color: var(--muted); font-size: 14px; }
+  .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--accent); color: var(--accent-ink); padding: 8px 14px; border-radius: 8px; font-weight: 600; opacity: 0; transition: opacity .2s; pointer-events: none; }
+  .toast.show { opacity: 1; }
+  .empty { color: var(--muted); padding: 18px; border: 1px dashed var(--line); border-radius: 10px; }
+  footer { padding: 28px 0 60px; color: var(--muted); font-size: 14px; }
+  @media (max-width: 720px) {
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    .steps, .example { grid-template-columns: 1fr; }
+    .hide-sm { display: none; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="brand">Multavox · BNB Chain</div>
+    <h1>Ten people <em>beat</em> one big wallet.</h1>
+    <p class="lead">Back projects for free with your Agent ID. When a round ends, a matching pool goes to the projects the most different people backed. One Agent ID is one voice, so nobody can fake support with extra wallets. Sending BNB is optional.</p>
+    <div class="stats" aria-live="polite">
+      <div class="stat"><b id="s-backers">–</b><span>Agent IDs who backed</span></div>
+      <div class="stat"><b id="s-backings">–</b><span>backings</span></div>
+      <div class="stat"><b id="s-raised">–</b><span>BNB sent to projects</span></div>
+      <div class="stat"><b id="s-pool">–</b><span>BNB in matching pools</span></div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section id="rounds">
+    <h2>Rounds</h2>
+    <p class="sub">Live from BNB Chain. "Match now" is what each project would get if the round ended this minute.</p>
+    <div id="round-list"><div class="empty">Loading rounds…</div></div>
+  </section>
+
+  <section id="how">
+    <h2>Back a project with your agent</h2>
+    <p class="sub">Agent IDs live in Binance Agentic Wallets, which your AI agent operates. Give your agent the Multavox skill once, then ask it in plain words.</p>
+    <div class="steps">
+      <div class="step"><b>1. Turn on Developer Mode</b><p class="note">Binance App → Agentic Wallet → Settings → Developer Mode. It lasts 7 days.</p></div>
+      <div class="step"><b>2. Add the skill</b><pre id="install-cmd">npx skills add REPO_SLUG</pre><button data-copy="install-cmd">Copy</button></div>
+      <div class="step"><b>3. Ask your agent</b><p class="note">Press "Back" next to any project to copy a ready-made prompt. Your agent previews the transaction and waits for your yes.</p></div>
+    </div>
+  </section>
+
+  <section id="why">
+    <h2>How the match works</h2>
+    <p class="sub">Every backer gets a free voice worth 0.001 BNB, plus whatever they choose to send. A project's share of the pool is proportional to <code>(√a + √b + √c …)² − (a + b + c …)</code>, where a, b, c are each backer's weight.</p>
+    <div class="example">
+      <div class="step"><b>Project A</b><p class="note">5 people back it for free (weight 0.001 each).<br>(5 × √0.001)² − 0.005 = <strong>0.02</strong></p></div>
+      <div class="step"><b>Project B</b><p class="note">1 person sends 0.5 BNB (weight 0.501).<br>(√0.501)² − 0.501 = <strong>0</strong></p></div>
+    </div>
+    <p class="note">B raised far more money, but A gets the whole pool because more people care about it. This only works if one person can't pretend to be many. An Agent ID is one per person and can't be transferred, so Multavox checks it on every backing and verifies the <code>name.ai</code> shown next to it on-chain.</p>
+  </section>
+
+  <section id="safety">
+    <h2>What to know before you back</h2>
+    <ul class="note">
+      <li>Backing is free apart from network gas (a fraction of a cent). If you choose to send BNB, it goes straight to the project owner and can't be refunded.</li>
+      <li>Backing is support, not an investment. You get no tokens, shares or returns.</li>
+      <li>The contract has no owner and no fees. It holds only matching-pool BNB until a round is settled. <a id="src-link" href="#">Verified source on BscScan</a>.</li>
+      <li>Anyone can settle a round once it ends, and payouts are withdrawn by the project owner.</li>
+    </ul>
+  </section>
+</main>
+
+<footer class="wrap">
+  Multavox is an independent project built for the Binance Wallet × BNB Chain Agent ID Hackathon. Not affiliated with or endorsed by Binance.
+</footer>
+<div class="toast" id="toast">Copied</div>
+
+<script>
+  // ---- config (filled in by scripts/deploy.js) ----
+  let CONTRACT = "0x0000000000000000000000000000000000000000";
+  const REPO_SLUG = "phoenix-2203/multavox";
+  const RPCS = ["https://bsc-dataseed.bnbchain.org", "https://bsc-rpc.publicnode.com"];
+
+  const SEL = { roundCount: "0x127f0b3f", getRound: "0x8f1327c0", getProject: "0x49df9464", estimateMatches: "0xa0261fd5", uniqueBackers: "0xfc803eb3" };
+  const w = (n) => BigInt(n).toString(16).padStart(64, "0");
+  const word = (h, i) => h.slice(i * 64, i * 64 + 64);
+  const num = (h, i) => BigInt("0x" + word(h, i));
+  const str = (h, off) => { const at = off / 32, len = Number(num(h, at)); const hex = h.slice((at + 1) * 64, (at + 1) * 64 + len * 2); return new TextDecoder().decode(new Uint8Array(hex.match(/../g)?.map((x) => parseInt(x, 16)) || [])); };
+  const bnb = (wei, dp = 5) => { const s = wei.toString().padStart(19, "0"); const v = Number(s.slice(0, -18) + "." + s.slice(-18)); return v === 0 ? "0" : v < 10 ** -dp ? "<" + 10 ** -dp : v.toFixed(dp).replace(/\.?0+$/, ""); };
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  async function ethCall(data) {
+    for (const url of RPCS) {
+      try {
+        const r = await fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "eth_call", params: [{ to: CONTRACT, data }, "latest"] }) });
+        const j = await r.json();
+        if (j.result) return j.result.slice(2);
+      } catch (e) { /* try the next node */ }
+    }
+    throw new Error("Could not reach BNB Chain");
+  }
+
+  async function readRound(id) {
+    const h = await ethCall(SEL.getRound + w(id));
+    const b = Number(num(h, 0)) / 32, f = (i) => num(h, b + i);
+    const r = { id, endsAt: Number(f(1)), finalized: f(2) === 1n, count: Number(f(3)), pool: f(4), raised: f(5), backings: Number(f(6)), title: str(h, b * 32 + Number(f(7))), projects: [] };
+    const est = await ethCall(SEL.estimateMatches + w(id));
+    for (let p = 0; p < r.count; p++) {
+      const ph = await ethCall(SEL.getProject + w(id) + w(p));
+      const c = Number(num(ph, 0)) / 32, g = (i) => num(ph, c + i);
+      r.projects.push({ id: p, owner: "0x" + word(ph, c).slice(24), raised: g(1), backers: Number(g(3)), matched: g(4), title: str(ph, c * 32 + Number(g(5))), link: str(ph, c * 32 + Number(g(6))), est: num(est, 2 + p) });
+    }
+    return r;
+  }
+
+  function timeLeft(t) {
+    const s = t - Date.now() / 1000;
+    if (s <= 0) return "ended";
+    const d = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600), m = Math.floor((s % 3600) / 60);
+    return (d ? d + "d " : "") + h + "h " + m + "m left";
+  }
+
+  const safeHref = (l) => /^https?:\/\//i.test(l) ? l : /^(x\.com|github\.com|t\.me)\//i.test(l) ? "https://" + l : null;
+
+  function renderRound(r) {
+    const open = Date.now() / 1000 < r.endsAt && !r.finalized;
+    const shown = r.finalized ? "matched" : "est";
+    const maxShare = r.projects.reduce((m, p) => (p[shown] > m ? p[shown] : m), 0n);
+    const rows = [...r.projects].sort((a, b) => b.backers - a.backers).map((p) => {
+      const href = safeHref(p.link);
+      const pct = maxShare > 0n ? Number((p[shown] * 100n) / maxShare) : 0;
+      return `<tr>
+        <td><strong>${esc(p.title)}</strong>${href ? ` · <a href="${esc(href)}" target="_blank" rel="noopener nofollow">link</a>` : ""}<div class="bar" aria-hidden="true"><i style="width:${pct}%"></i></div></td>
+        <td class="num">${p.backers}</td>
+        <td class="num hide-sm">${bnb(p.raised)}</td>
+        <td class="num">${bnb(p[shown])}</td>
+        <td class="num">${open ? `<button class="primary" data-prompt="Use the multavox skill to back project ${p.id} (${esc(p.title)}) in Multavox round ${r.id} for free (no BNB). Show me the preview before you execute.">Back</button>` : ""}</td>
+      </tr>`;
+    }).join("");
+    return `<div class="round">
+      <div class="round-head"><h3>${esc(r.title)}</h3><span class="pill ${open ? "open" : ""}">${r.finalized ? "settled" : open ? timeLeft(r.endsAt) : "ended, waiting to settle"}</span></div>
+      <div class="meta">Round ${r.id} · pool ${bnb(r.pool)} BNB · ${r.backings} backings · ${bnb(r.raised)} BNB sent to projects</div>
+      ${r.projects.length ? `<table>
+        <thead><tr><th>Project</th><th class="num">People</th><th class="num hide-sm">BNB raised</th><th class="num">${r.finalized ? "Matched" : "Match now"}</th><th></th></tr></thead>
+        <tbody>${rows}</tbody></table>` : `<div class="empty">No projects yet. Ask your agent: "Use the multavox skill to list my project in round ${r.id}."</div>`}
+    </div>`;
+  }
+
+  async function load() {
+    document.getElementById("install-cmd").textContent = "npx skills add " + REPO_SLUG;
+    document.getElementById("src-link").href = "https://bscscan.com/address/" + CONTRACT + "#code";
+    const list = document.getElementById("round-list");
+    try {
+      const count = Number(BigInt("0x" + (await ethCall(SEL.roundCount))));
+      document.getElementById("s-backers").textContent = Number(BigInt("0x" + (await ethCall(SEL.uniqueBackers))));
+      if (!count) { list.innerHTML = '<div class="empty">No rounds yet.</div>'; return; }
+      const ids = [...Array(count).keys()].reverse().slice(0, 6);
+      const rounds = [];
+      for (const id of ids) rounds.push(await readRound(id));
+      let backings = 0, raised = 0n, pool = 0n;
+      for (const r of rounds) { backings += r.backings; raised += r.raised; pool += r.pool; }
+      document.getElementById("s-backings").textContent = backings;
+      document.getElementById("s-raised").textContent = bnb(raised, 4);
+      document.getElementById("s-pool").textContent = bnb(pool, 4);
+      list.innerHTML = rounds.map(renderRound).join("");
+    } catch (e) {
+      list.innerHTML = `<div class="empty">${esc(e.message)}. Refresh to try again.</div>`;
+    }
+  }
+
+  function toast(msg) { const t = document.getElementById("toast"); t.textContent = msg; t.classList.add("show"); setTimeout(() => t.classList.remove("show"), 1600); }
+  document.addEventListener("click", async (e) => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    const text = b.dataset.prompt || (b.dataset.copy && document.getElementById(b.dataset.copy).textContent);
+    if (!text) return;
+    try { await navigator.clipboard.writeText(text); toast(b.dataset.prompt ? "Prompt copied. Paste it to your agent." : "Copied"); }
+    catch { prompt("Copy this:", text); }
+  });
+
+  // Local testing only (ignored on any other host): ?rpc=http://127.0.0.1:8545&c=0x...
+  const params = new URLSearchParams(location.search);
+  if (["localhost", "127.0.0.1"].includes(location.hostname)) {
+    if (params.get("rpc")) RPCS.unshift(params.get("rpc"));
+    if (/^0x[0-9a-fA-F]{40}$/.test(params.get("c") || "")) CONTRACT = params.get("c");
+  }
+  load();
+  setInterval(load, 60000);
+</script>
+</body>
+</html>
