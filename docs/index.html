@@ -131,6 +131,11 @@
   .start-form .btn { justify-self: start; }
   .out-label { margin: 6px 0 0; font-size: 13px; color: var(--muted); }
   .quiet-rounds { margin: 14px 0 0; font-size: 14px; color: var(--muted); }
+  .aipro-list { margin-top: 18px; border-top: 1px solid var(--line); padding-top: 14px; display: grid; gap: 10px; }
+  .aipro-list summary { cursor: pointer; color: var(--ink); font-weight: 500; }
+  .aipro-list[open] { gap: 12px; }
+  .aipro-list .field-row { grid-template-columns: 64px 1fr; }
+  #ap-out { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12.5px; }
   .get-backed { display: grid; grid-template-columns: 1fr 1.2fr; gap: 28px; margin-top: 28px; padding: 24px; border: 1px solid var(--line); border-radius: var(--radius-l); background: var(--surface); }
   .get-backed h3 { margin: 0 0 8px; font-size: 20px; font-weight: 600; letter-spacing: -0.025em; }
   .get-backed p { margin: 0; color: var(--muted); }
@@ -186,7 +191,8 @@
   .moves { font-size: 15px; line-height: 1.3; }
   .moves b { font-size: 18px; font-weight: 600; letter-spacing: -0.025em; display: block; white-space: nowrap; }
   .unlock { display: inline-block; font-size: 13px; font-weight: 500; border: 1px solid var(--violet); color: var(--violet-deep); background: var(--violet-soft); border-radius: 8px; padding: 3px 10px; margin-top: 4px; }
-  .row-act { justify-self: end; }
+  .row-act { justify-self: end; display: flex; flex-direction: column; gap: 6px; align-items: stretch; }
+  .row-act .btn { white-space: nowrap; justify-content: center; }
   .detail { display: none; padding: 4px 20px 22px 76px; }
   .row.open .detail { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
   .detail h4 { margin: 0 0 8px; font-size: 15px; }
@@ -325,6 +331,14 @@
         <div>
           <pre class="code" id="list-prompt">Read https://multavox.vercel.app/llms.txt and list me in Multavox round 1 ("Back Something Real"), using my Agentic Wallet. Ask me whether it's a project, an idea or myself, plus a title and a link, then show me the preview, and ask me before every transaction.</pre>
           <button class="btn ghost small" type="button" data-copy="list-prompt">Copy the prompt to list</button>
+          <details class="aipro-list">
+            <summary>Using Binance AI Pro on your phone? Build the message here</summary>
+            <label class="field-row"><span>Title</span><input id="ap-title" maxlength="64" autocomplete="off" placeholder="Kemi, BNB Chain explainer threads" /></label>
+            <label class="field-row"><span>Link</span><input id="ap-link" autocomplete="off" spellcheck="false" placeholder="https://x.com/yourname" /></label>
+            <p class="console-status" id="ap-msg" role="status" aria-live="polite">Type a title and a link. Letters, numbers, spaces and - _ . ! ? , only in the title.</p>
+            <pre class="code" id="ap-out" hidden></pre>
+            <button class="btn small" type="button" id="ap-copy" disabled>Copy for Binance AI Pro</button>
+          </details>
         </div>
       </div>
     </section>
@@ -655,7 +669,7 @@ function renderRound(round, backs, names, bounded) {
         </button>
         <span class="strip-col"><span class="strip">${strip}</span><span class="people num">${p.backers} ${p.backers === 1 ? "person" : "people"}${inside.length ? ` · ${inside.length} from project owners` : ""}</span></span>
         <span class="moves">${moves}</span>
-        <span class="row-act">${open ? `<button class="btn small" type="button" data-prompt="${esc(promptFor(round, p))}">Back for free</button>` : ""}</span>
+        <span class="row-act">${open ? `<button class="btn small" type="button" data-prompt="${esc(promptFor(round, p))}">Back for free</button><button class="btn ghost small" type="button" data-aipro="${esc(backAiPro(round, p))}">Via Binance AI Pro</button>` : ""}</span>
       </div>
       <div class="detail">
         <div>
@@ -696,6 +710,30 @@ function listPrompt(r) {
   return `Read ${GUIDE} and list me in Multavox round ${r.id} ("${r.title}"), using my Agentic Wallet. Ask me whether it's a project, an idea or myself, plus a title and a link, then ${ASK}`;
 }
 
+/* Binance AI Pro can't open web pages, so its message carries the finished transaction. */
+function abiEncode(selector, types, values) {
+  const word = (h) => h.padStart(64, "0");
+  const heads = [], tails = [];
+  let offset = types.length * 32;
+  types.forEach((t, i) => {
+    if (t === "uint") { heads.push(word(BigInt(values[i]).toString(16))); return; }
+    const hex = [...new TextEncoder().encode(values[i])].map((b) => b.toString(16).padStart(2, "0")).join("");
+    const tail = word((hex.length / 2).toString(16)) + (hex.length ? hex.padEnd(Math.ceil(hex.length / 64) * 64, "0") : "");
+    heads.push(word(offset.toString(16))); tails.push(tail); offset += tail.length / 2;
+  });
+  return selector + heads.join("") + tails.join("");
+}
+function aiProMessage(what, data, valueWei = 0n) {
+  return `Please make one contract call with my Binance Agentic Wallet.
+Network: BNB Smart Chain (chain ID 56)
+Contract: ${CONTRACT} (Multavox, source verified on BscScan)
+Value: ${valueWei ? bnb(valueWei, 6) + " BNB (" + valueWei + " wei)" : "0 BNB"}
+Calldata: ${data}
+What it does: ${what}
+Use exactly this contract, value and calldata. Don't change or re-encode anything. Show me the preview with any risks, and only send it after I say yes.`;
+}
+const backAiPro = (round, p) => aiProMessage(`backs "${p.title}" (project ${p.id}) in Multavox round ${round.id} ("${round.title}") with a free mark. No BNB leaves my wallet except gas.`, abiEncode("0xbcdbc859", ["uint", "uint", "string"], [round.id, p.id, ""]));
+
 function setHeroPrompt(text) {
   const el = $("hero-prompt");
   if (el.textContent !== text) el.textContent = text;
@@ -713,6 +751,7 @@ function renderWorth(rounds) {
   }
   const open = rounds.filter((r) => !r.finalized && Date.now() / 1000 < r.endsAt).sort((x, y) => y.id - x.id); // newest first
   if (open.length) { const lp = $("list-prompt"), t = listPrompt(open[0]); if (lp.textContent !== t) lp.textContent = t; }
+  listRound = open[0] || null; updateAiProList();
   if (!best) {
     $("worth-big").textContent = "Your first mark";
     if (open.length) {
@@ -793,7 +832,7 @@ function renderSpotlight(rounds, backs, names) {
   const worth = !open ? "This round has ended." : p.backers === 0 ? "It needs two people before any match. Be the first." : p.backers === 1 ? `Your free mark unlocks its match and moves <b>${pct(v, r.pool)}%</b> of the pool to it.` : `Your free mark moves <b>${pct(v, r.pool)}%</b> of the pool to it.`;
   $("s-facts").innerHTML = `By ${esc(ownerName(p.owner, names))}. <b class="num">${p.backers}</b> verified ${p.backers === 1 ? "person backs" : "people back"} it in ${esc(r.title)}. ${worth}`;
   const href = safeHref(p.link);
-  $("s-act").innerHTML = (open ? `<button class="btn" type="button" data-prompt="${esc(promptFor(r, p))}">Copy the prompt for my agent</button>` : "") + (href ? `<a class="btn ghost small" href="${esc(href)}" target="_blank" rel="noopener nofollow">See the project</a>` : "");
+  $("s-act").innerHTML = (open ? `<button class="btn" type="button" data-prompt="${esc(promptFor(r, p))}">Copy the prompt for my agent</button><button class="btn ghost small" type="button" data-aipro="${esc(backAiPro(r, p))}">Via Binance AI Pro</button>` : "") + (href ? `<a class="btn ghost small" href="${esc(href)}" target="_blank" rel="noopener nofollow">See the project</a>` : "");
 }
 
 /* ------------------------------------------------------------------ fund a pool from a browser wallet */
@@ -941,6 +980,25 @@ function updateStart() {
 ["st-name", "st-end", "st-pool", "st-from"].forEach((id) => $(id).addEventListener("input", updateStart));
 updateStart();
 
+let listRound = null;
+function updateAiProList() {
+  const title = $("ap-title").value.trim(), link = $("ap-link").value.trim(), msg = $("ap-msg"), out = $("ap-out");
+  let err = "";
+  if (!listRound) err = "No round is open right now.";
+  else if (!title || !link) err = "Type a title and a link. Letters, numbers, spaces and - _ . ! ? , only in the title.";
+  else if (!/^[a-zA-Z0-9 _.!?,-]{1,64}$/.test(title)) err = "Title: 1-64 characters, letters, numbers, spaces and - _ . ! ? , only (no colons, apostrophes or emoji).";
+  else if (link.length > 120 || /[\x00-\x20\x7f-\uffff"'<>\\`]/.test(link)) err = "Link: up to 120 characters, no spaces or quotes.";
+  else if (!/^https?:\/\//i.test(link)) err = "Link: start it with https://";
+  if (err) { msg.className = "console-status" + (title || link ? " bad" : ""); msg.textContent = err; out.hidden = true; $("ap-copy").disabled = true; return; }
+  const data = abiEncode("0xfbdf4dd8", ["uint", "string", "string", "string"], [listRound.id, title, link, ""]);
+  out.textContent = aiProMessage(`lists "${title}" (${link}) in Multavox round ${listRound.id} ("${listRound.title}"). Free apart from gas. One listing per Agent ID per round.`, data);
+  out.hidden = false; msg.className = "console-status"; msg.textContent = `Lists you in round ${listRound.id}, ${listRound.title}. Paste the message into Binance AI Pro and check its preview.`;
+  $("ap-copy").disabled = false;
+}
+$("ap-title").addEventListener("input", updateAiProList);
+$("ap-link").addEventListener("input", updateAiProList);
+$("ap-copy").addEventListener("click", () => copy($("ap-out").textContent, "Copied. Paste it into Binance AI Pro and check the preview."));
+
 $("fund-round").addEventListener("change", updateFund);
 $("fund-amt").addEventListener("input", updateFund);
 $("fund-go").addEventListener("click", fundPool);
@@ -1005,6 +1063,8 @@ async function copy(text, msg) {
   try { await navigator.clipboard.writeText(text); toast(msg); } catch { window.prompt("Copy this:", text); }
 }
 document.addEventListener("click", (e) => {
+  const aiEl = e.target.closest("[data-aipro]");
+  if (aiEl) { e.stopPropagation(); return copy(aiEl.dataset.aipro, "Copied. Paste it into Binance AI Pro and check the preview."); }
   const promptEl = e.target.closest("[data-prompt]");
   if (promptEl) { e.stopPropagation(); return copy(promptEl.dataset.prompt, "Prompt copied. Paste it to your agent."); }
   const textEl = e.target.closest("[data-text]");

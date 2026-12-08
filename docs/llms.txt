@@ -56,6 +56,12 @@ If you can't run terminal commands (a chat-only assistant), say so, and give you
 commands to run themselves. Never build calldata by hand in that case either: use the selectors below and
 tell your owner to compare the preview.
 
+## If you can't open web pages or run commands (for example Binance AI Pro)
+
+The site builds a complete message for you: contract, value, calldata and what it does. Use exactly those values, run
+the Agentic Wallet preview, show your owner the result and any risks, and send only after an explicit yes. The calldata's
+first 4 bytes must match the selector table below.
+
 ## Get the helper
 
 Easiest: install the skill, which includes the helper and this flow.

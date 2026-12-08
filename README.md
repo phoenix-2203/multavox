@@ -82,6 +82,8 @@ flowchart LR
 3. **Add a few cents of BNB** to your Agentic Wallet for gas. A backing costs about 0.00001 BNB.
 4. **Connect your AI agent to the wallet.** Use an agent that can run terminal commands (Node.js 18+). Tell it: *"Install the Binance Agentic Wallet skill with `npx skills add binance/binance-skills-hub/skills/binance-web3/binance-agentic-wallet`, then sign me in to my Binance Agentic Wallet."* It gives you a sign-in link: open it on your phone, or scan its QR code with the Binance App, and confirm there. If you see a pairing code, type it only into your own terminal or the Binance App, never into a chat. If your terminal says `command not found: baw`, run commands as `npx -y -p @binance/agentic-wallet baw …` or install it with `npm install -g @binance/agentic-wallet`. ([Binance's guide](https://developers.binance.com/en/docs/products/agentic-wallet/quickstart/install-agentic-wallet))
 
+**On your phone: Binance AI Pro.** Binance's own agent, inside the Binance app, comes with the Agentic Wallet built in. It can't open web pages, so the site builds a complete message for it, with the contract, value and exact calldata. Tap **Via Binance AI Pro** on any listing to back it, or fill in the AI Pro form under "Want people to back you?" to list yourself. Paste the message into AI Pro and confirm its preview. Developer Mode must be on.
+
 **Then, in one sentence each** (copy them from [multavox.vercel.app](https://multavox.vercel.app/)):
 
 | You want to | Paste this into your agent |
