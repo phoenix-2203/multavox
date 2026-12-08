@@ -209,6 +209,7 @@
   .moves { font-size: 15px; line-height: 1.3; }
   .moves b { font-size: 18px; font-weight: 600; letter-spacing: -0.025em; display: block; white-space: nowrap; }
   .unlock { display: inline-block; font-size: 13px; font-weight: 500; border: 1px solid var(--violet); color: var(--violet-deep); background: var(--violet-soft); border-radius: 8px; padding: 3px 10px; margin-top: 4px; }
+  .moves .unlock { display: table; margin-top: 6px; }
   .row-act { justify-self: end; display: flex; flex-direction: column; gap: 6px; align-items: stretch; }
   .row-act .btn { white-space: nowrap; justify-content: center; }
   .detail { display: none; padding: 4px 20px 22px 76px; }
@@ -339,7 +340,7 @@
 
     <section class="block" id="projects" aria-labelledby="projects-title">
       <h2 id="projects-title">Where your mark matters most</h2>
-      <p class="intro">Projects, ideas and people, ranked by how much of the pool one more free mark would move to them. Each needs at least two different people before it gets any match, so the second person unlocks it.</p>
+      <p class="intro">Ranked by how much more of the pool one free mark from you would move to each. "Now" is its share if the round ended this minute. Each needs two different people before it gets anything, so the second person unlocks it.</p>
       <div id="rounds" style="min-height:170px"><div class="ledger"><div class="empty">Loading projects from BNB Chain…</div></div></div>
       <div class="get-backed">
         <div>
@@ -536,7 +537,7 @@ function bnb(wei, dp = 5) {
   return v.toFixed(dp).replace(/\.?0+$/, "");
 }
 function isqrt(n) { if (n < 2n) return n; let x = BigInt(Math.floor(Math.sqrt(Number(n)))); while (x * x > n) x--; while ((x + 1n) * (x + 1n) <= n) x++; return x; }
-const pct = (a, b) => (b > 0n ? Number((a * 10000n) / b) / 100 : 0);
+const pct = (a, b) => (b > 0n ? Number((a * 10000n + b / 2n) / b) / 100 : 0); // nearest 0.01%
 const safeHref = (l) => (/^https?:\/\//i.test(l) ? l : /^(x\.com|github\.com|t\.me)\//i.test(l) ? "https://" + l : null);
 
 async function rpc(method, params, list = RPCS) {
@@ -703,10 +704,10 @@ function renderRound(round, backs, names, bounded) {
     const share = round.finalized ? p.matched : p.est;
     let moves;
     if (!open) moves = `<b class="num">${pct(share, round.pool)}%</b>${round.finalized ? "of the pool, matched" : "of the pool if settled now"}`;
-    else if (p.backers === 0) moves = `<b>Be first</b>It needs two people before any match<span class="unlock">2 people unlock it</span>`;
-    else if (p.backers === 1) moves = `<b class="num">${pct(v, round.pool)}% of the pool</b>moves with your mark<span class="unlock">1 more person unlocks it</span>`;
-    else if (v === 0n) moves = `<b class="num">${pct(share, round.pool)}% of the pool</b>${pct(share, round.pool) >= 100 ? "is its share right now, unlocked" : "is its share right now"}`;
-    else moves = `<b class="num">${pct(v, round.pool)}% of the pool</b>moves with your mark`;
+    else if (p.backers === 0) moves = `<b>Be first</b>Has 0% now<span class="unlock">2 people unlock it</span>`;
+    else if (p.backers === 1) moves = `<b class="num">+${pct(v, round.pool)}% with your mark</b>Has 0% now<span class="unlock">1 more person unlocks it</span>`;
+    else if (v === 0n) moves = `<b class="num">${pct(share, round.pool)}% now</b>${pct(share, round.pool) >= 100 ? "the whole pool, unlocked" : "its share if the round ended now"}`;
+    else moves = `<b class="num">+${pct(v, round.pool)}% with your mark</b>Has ${pct(share, round.pool)}% now`;
     const badge = `[![Backed on Multavox](${BADGES}r${round.id}-p${p.id}.svg)](${SITE}?round=${round.id}&project=${p.id})`;
     const share_post = `${backersOf.length} verified ${backersOf.length === 1 ? "person backs" : "people back"} ${p.title} on Multavox, one Agent ID each. Add your mark for free: ${SITE}?round=${round.id}&project=${p.id} #BinanceWalletHackathon #AgenticWallet`;
     const focus = String(p.id) === focusProject && (focusRound === null || String(round.id) === focusRound);
