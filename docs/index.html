@@ -131,11 +131,26 @@
   .start-form .btn { justify-self: start; }
   .out-label { margin: 6px 0 0; font-size: 13px; color: var(--muted); }
   .quiet-rounds { margin: 14px 0 0; font-size: 14px; color: var(--muted); }
-  .aipro-list { margin-top: 18px; border-top: 1px solid var(--line); padding-top: 14px; display: grid; gap: 10px; }
-  .aipro-list summary { cursor: pointer; color: var(--ink); font-weight: 500; }
-  .aipro-list[open] { gap: 12px; }
-  .aipro-list .field-row { grid-template-columns: 64px 1fr; }
-  #ap-out { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12.5px; }
+  .tabs { display: inline-flex; padding: 3px; gap: 3px; border: 1px solid var(--line-strong); border-radius: 9px; background: var(--code); margin-bottom: 16px; }
+  .tabs button { font: 500 14px/1 var(--font); color: var(--muted); background: transparent; border: 0; border-radius: 6px; padding: 9px 14px; cursor: pointer; }
+  .tabs button[aria-selected="true"] { background: var(--surface); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line-strong); }
+  .tabs button:focus-visible { outline: 2px solid var(--violet); outline-offset: 1px; }
+  .pane { display: grid; gap: 12px; }
+  .pane[hidden] { display: none; }
+  .pane-note { margin: 0; font-size: 14px; color: var(--muted); }
+  .pane pre.code { margin: 0; }
+  .pane .btn { justify-self: start; }
+  .stack { display: grid; gap: 6px; }
+  .stack span { font-size: 13px; color: var(--muted); }
+  .stack input { font: 400 15px/1.3 var(--font); color: var(--ink); background: var(--surface); border: 1px solid var(--line-strong); border-radius: 8px; padding: 11px 12px; width: 100%; }
+  .stack input:focus { outline: 2px solid var(--violet); outline-offset: 1px; }
+  .stack input[aria-invalid="true"] { border-color: var(--amber); }
+  .hint { margin: 0; font-size: 13px; color: var(--muted); }
+  .hint.bad { color: var(--amber-ink); }
+  .summary { margin: 0; padding: 12px 14px; border: 1px solid var(--line); border-radius: 8px; display: grid; gap: 6px; }
+  .summary div { display: grid; grid-template-columns: 76px 1fr; gap: 10px; font-size: 14px; }
+  .summary dt { color: var(--muted); }
+  .summary dd { margin: 0; color: var(--ink); }
   .get-backed { display: grid; grid-template-columns: 1fr 1.2fr; gap: 28px; margin-top: 28px; padding: 24px; border: 1px solid var(--line); border-radius: var(--radius-l); background: var(--surface); }
   .get-backed h3 { margin: 0 0 8px; font-size: 20px; font-weight: 600; letter-spacing: -0.025em; }
   .get-backed p { margin: 0; color: var(--muted); }
@@ -293,7 +308,7 @@
           <a class="btn ghost" href="#setup">Get set up</a>
         </p>
         <p class="setup-note">First time? Turn on Developer Mode once in the Binance App. It lasts 7 days.</p>
-        <figure class="hero-prompt">
+        <figure class="hero-prompt" hidden>
           <figcaption id="hero-prompt-label">What your agent gets</figcaption>
           <pre class="code" id="hero-prompt">Read https://multavox.vercel.app/llms.txt and put my Multavox voice where it matters most, using my Agentic Wallet. Explain your pick, show me the preview, and ask me before every transaction.</pre>
         </figure>
@@ -329,16 +344,28 @@
           <p>List a project, an idea or yourself: a title and a link. A repo or site for a project, an X post explaining an idea, or your X profile if it's you. One listing per Agent ID per round. You can't back yourself, so bring two people to unlock your share.</p>
         </div>
         <div>
-          <pre class="code" id="list-prompt">Read https://multavox.vercel.app/llms.txt and list me in Multavox round 1 ("Back Something Real"), using my Agentic Wallet. Ask me whether it's a project, an idea or myself, plus a title and a link, then show me the preview, and ask me before every transaction.</pre>
-          <button class="btn ghost small" type="button" data-copy="list-prompt">Copy the prompt to list</button>
-          <details class="aipro-list">
-            <summary>Using Binance AI Pro on your phone? Build the message here</summary>
-            <label class="field-row"><span>Title</span><input id="ap-title" maxlength="64" autocomplete="off" placeholder="Kemi, BNB Chain explainer threads" /></label>
-            <label class="field-row"><span>Link</span><input id="ap-link" autocomplete="off" spellcheck="false" placeholder="https://x.com/yourname" /></label>
-            <p class="console-status" id="ap-msg" role="status" aria-live="polite">Type a title and a link. Letters, numbers, spaces and - _ . ! ? , only in the title.</p>
+          <div class="tabs" role="tablist" aria-label="How you list">
+            <button type="button" role="tab" id="tab-agent" aria-selected="true" aria-controls="pane-agent">AI agent</button>
+            <button type="button" role="tab" id="tab-aipro" aria-selected="false" aria-controls="pane-aipro">Binance AI Pro</button>
+          </div>
+          <div class="pane" id="pane-agent" role="tabpanel" aria-labelledby="tab-agent">
+            <p class="pane-note">For agents that can read web pages and run commands, like Claude Code or Codex.</p>
+            <pre class="code" id="list-prompt">Read https://multavox.vercel.app/llms.txt and list me in Multavox round 1 ("Back Something Real"), using my Agentic Wallet. Ask me whether it's a project, an idea or myself, plus a title and a link, then show me the preview, and ask me before every transaction.</pre>
+            <button class="btn small" type="button" data-copy="list-prompt">Copy the prompt</button>
+          </div>
+          <div class="pane" id="pane-aipro" role="tabpanel" aria-labelledby="tab-aipro" hidden>
+            <p class="pane-note">AI Pro can't open web pages, so we build the whole transaction for it. Fill in two things:</p>
+            <label class="stack"><span>Title</span><input id="ap-title" maxlength="64" autocomplete="off" placeholder="Kemi, BNB Chain explainer threads" /></label>
+            <label class="stack"><span>Link</span><input id="ap-link" autocomplete="off" spellcheck="false" inputmode="url" placeholder="https://x.com/yourname" /></label>
+            <p class="hint" id="ap-msg" role="status" aria-live="polite">Title: letters, numbers, spaces and - _ . ! ? , only.</p>
+            <dl class="summary" id="ap-sum" hidden>
+              <div><dt>Contract</dt><dd class="mono">0x3558…CB4e</dd></div>
+              <div><dt>Value</dt><dd>0 BNB, gas only</dd></div>
+              <div><dt>Does</dt><dd id="ap-does"></dd></div>
+            </dl>
             <pre class="code" id="ap-out" hidden></pre>
-            <button class="btn small" type="button" id="ap-copy" disabled>Copy for Binance AI Pro</button>
-          </details>
+            <button class="btn small" type="button" id="ap-copy" disabled>Copy message for AI Pro</button>
+          </div>
         </div>
       </div>
     </section>
@@ -982,19 +1009,30 @@ updateStart();
 
 let listRound = null;
 function updateAiProList() {
-  const title = $("ap-title").value.trim(), link = $("ap-link").value.trim(), msg = $("ap-msg"), out = $("ap-out");
+  const title = $("ap-title").value.trim(), link = $("ap-link").value.trim(), msg = $("ap-msg");
   let err = "";
   if (!listRound) err = "No round is open right now.";
-  else if (!title || !link) err = "Type a title and a link. Letters, numbers, spaces and - _ . ! ? , only in the title.";
-  else if (!/^[a-zA-Z0-9 _.!?,-]{1,64}$/.test(title)) err = "Title: 1-64 characters, letters, numbers, spaces and - _ . ! ? , only (no colons, apostrophes or emoji).";
-  else if (link.length > 120 || /[\x00-\x20\x7f-\uffff"'<>\\`]/.test(link)) err = "Link: up to 120 characters, no spaces or quotes.";
-  else if (!/^https?:\/\//i.test(link)) err = "Link: start it with https://";
-  if (err) { msg.className = "console-status" + (title || link ? " bad" : ""); msg.textContent = err; out.hidden = true; $("ap-copy").disabled = true; return; }
+  else if (title && !/^[a-zA-Z0-9 _.!?,-]{1,64}$/.test(title)) err = "Title: letters, numbers, spaces and - _ . ! ? , only. No colons, apostrophes or emoji.";
+  else if (link && (link.length > 120 || /[\x00-\x20\x7f-\uffff"'<>\\`]/.test(link))) err = "Link: up to 120 characters, no spaces or quotes.";
+  else if (link && !/^https?:\/\//i.test(link)) err = "Link: start it with https://";
+  $("ap-title").setAttribute("aria-invalid", err.startsWith("Title") ? "true" : "false");
+  $("ap-link").setAttribute("aria-invalid", err.startsWith("Link") ? "true" : "false");
+  const ready = !err && title && link;
+  msg.className = "hint" + (err ? " bad" : "");
+  msg.textContent = err || (ready ? `Ready. Paste it into Binance AI Pro, check its preview shows this contract and 0 BNB, then say yes.` : "Title: letters, numbers, spaces and - _ . ! ? , only.");
+  $("ap-sum").hidden = !ready; $("ap-copy").disabled = !ready;
+  if (!ready) return;
   const data = abiEncode("0xfbdf4dd8", ["uint", "string", "string", "string"], [listRound.id, title, link, ""]);
-  out.textContent = aiProMessage(`lists "${title}" (${link}) in Multavox round ${listRound.id} ("${listRound.title}"). Free apart from gas. One listing per Agent ID per round.`, data);
-  out.hidden = false; msg.className = "console-status"; msg.textContent = `Lists you in round ${listRound.id}, ${listRound.title}. Paste the message into Binance AI Pro and check its preview.`;
-  $("ap-copy").disabled = false;
+  $("ap-does").textContent = `Lists "${title}" in round ${listRound.id}, ${listRound.title}`;
+  $("ap-out").textContent = aiProMessage(`lists "${title}" (${link}) in Multavox round ${listRound.id} ("${listRound.title}"). Free apart from gas. One listing per Agent ID per round.`, data);
 }
+function selectTab(which) {
+  const ai = which === "aipro";
+  $("tab-agent").setAttribute("aria-selected", String(!ai)); $("tab-aipro").setAttribute("aria-selected", String(ai));
+  $("pane-agent").hidden = ai; $("pane-aipro").hidden = !ai;
+}
+$("tab-agent").addEventListener("click", () => selectTab("agent"));
+$("tab-aipro").addEventListener("click", () => selectTab("aipro"));
 $("ap-title").addEventListener("input", updateAiProList);
 $("ap-link").addEventListener("input", updateAiProList);
 $("ap-copy").addEventListener("click", () => copy($("ap-out").textContent, "Copied. Paste it into Binance AI Pro and check the preview."));
