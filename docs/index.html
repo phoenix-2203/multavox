@@ -95,6 +95,7 @@
   .btn { display: inline-flex; align-items: center; gap: 8px; border-radius: 8px; padding: 12px 18px; border: 1px solid var(--btn-bg); background: var(--btn-bg); color: var(--btn-fg); font-weight: 550; font-size: 15px; letter-spacing: -0.005em; }
   .btn:hover { background: var(--violet); border-color: var(--violet); color: var(--on-violet); }
   a.btn { text-decoration: none; }
+  .btn:disabled, .btn[disabled] { opacity: .45; cursor: not-allowed; pointer-events: none; }
   .btn.ghost { background: transparent; color: var(--ink); border-color: var(--line-strong); }
   .btn.ghost:hover { background: var(--violet-soft); border-color: var(--violet); color: var(--ink); }
   .btn.small { padding: 8px 14px; font-size: 14px; }
@@ -148,6 +149,7 @@
   .stack input[aria-invalid="true"] { border-color: var(--amber); }
   .hint { margin: 0; font-size: 13px; color: var(--muted); }
   .hint.bad { color: var(--amber-ink); }
+  .summary[hidden] { display: none; }
   .summary { margin: 0; padding: 12px 14px; border: 1px solid var(--line); border-radius: 8px; display: grid; gap: 6px; }
   .summary div { display: grid; grid-template-columns: 76px 1fr; gap: 10px; font-size: 14px; }
   .summary dt { color: var(--muted); }
@@ -802,7 +804,7 @@ function renderWorth(rounds) {
   }
   const open = rounds.filter((r) => !r.finalized && Date.now() / 1000 < r.endsAt).sort((x, y) => y.id - x.id); // newest first
   if (open.length) { const lp = $("list-prompt"), t = listPrompt(open[0]); if (lp.textContent !== t) lp.textContent = t; }
-  listRound = open[0] || null; updateAiProList();
+  listRound = open[0] || null; roundsLoaded = true; updateAiProList();
   if (!best) {
     $("worth-big").textContent = "Your first mark";
     if (open.length) {
@@ -1032,17 +1034,18 @@ function updateStart() {
 updateStart();
 
 let listRound = null;
+let roundsLoaded = false;
 function updateAiProList() {
   const title = $("ap-title").value.trim(), link = $("ap-link").value.trim(), msg = $("ap-msg");
   let err = "";
-  if (!listRound) err = "No round is open right now.";
+  if (!listRound) err = roundsLoaded ? "No round is open right now." : "Loading the round from BNB Chain…";
   else if (title && !/^[a-zA-Z0-9 _.!?,-]{1,64}$/.test(title)) err = "Title: letters, numbers, spaces and - _ . ! ? , only. No colons, apostrophes or emoji.";
   else if (link && (link.length > 120 || /[\x00-\x20\x7f-\uffff"'<>\\`]/.test(link))) err = "Link: up to 120 characters, no spaces or quotes.";
   else if (link && !/^https?:\/\//i.test(link)) err = "Link: start it with https://";
   $("ap-title").setAttribute("aria-invalid", err.startsWith("Title") ? "true" : "false");
   $("ap-link").setAttribute("aria-invalid", err.startsWith("Link") ? "true" : "false");
   const ready = !err && title && link;
-  msg.className = "hint" + (err ? " bad" : "");
+  msg.className = "hint" + (err && roundsLoaded ? " bad" : "");
   msg.textContent = err || (ready ? `Ready. Paste it into Binance AI Pro, check its preview shows this contract and 0 BNB, then say yes.` : "Title: letters, numbers, spaces and - _ . ! ? , only.");
   $("ap-sum").hidden = !ready; $("ap-copy").disabled = !ready;
   if (!ready) return;
@@ -1059,7 +1062,7 @@ $("tab-agent").addEventListener("click", () => selectTab("agent"));
 $("tab-aipro").addEventListener("click", () => selectTab("aipro"));
 $("ap-title").addEventListener("input", updateAiProList);
 $("ap-link").addEventListener("input", updateAiProList);
-$("ap-copy").addEventListener("click", () => copy($("ap-out").textContent, "Copied. Paste it into Binance AI Pro and check the preview."));
+$("ap-copy").addEventListener("click", () => { if ($("ap-copy").disabled || !$("ap-out").textContent) return; copy($("ap-out").textContent, "Copied. Paste it into Binance AI Pro and check the preview."); });
 
 $("fund-round").addEventListener("change", updateFund);
 $("fund-amt").addEventListener("input", updateFund);
