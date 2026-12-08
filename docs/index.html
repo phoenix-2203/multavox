@@ -364,7 +364,7 @@
         <div class="panel">
           <h3>Start a round</h3>
           <p class="sub">Pick a title and an end time, optionally seed the pool. Projects can list as soon as it's live.</p>
-          <pre class="code" id="start-prompt">Read https://multavox.vercel.app/llms.txt and start a Multavox round titled "My community round" ending in 3 days, using my Agentic Wallet. Show me the preview and ask me before every transaction.</pre>
+          <pre class="code" id="start-prompt">Read https://multavox.vercel.app/llms.txt and start a Multavox round for me, using my Agentic Wallet. Ask me what to name it, when it should end, and how much BNB to put in its matching pool. Show me the preview and ask me before every transaction.</pre>
           <button class="btn ghost small" type="button" data-copy="start-prompt">Copy prompt</button>
         </div>
       </div>
@@ -663,7 +663,7 @@ function renderWorth(rounds) {
       setHeroPrompt(listPrompt(r));
     } else {
       $("worth-where").textContent = "No round is open right now. Anyone can start one.";
-      setHeroPrompt(`Read ${GUIDE} and start a Multavox round titled "My community round" ending in 3 days, using my Agentic Wallet. ${ASK[0].toUpperCase() + ASK.slice(1)}`);
+      setHeroPrompt(`Read ${GUIDE} and start a Multavox round for me, using my Agentic Wallet. Ask me what to name it, when it should end, and how much BNB to put in its matching pool. ${ASK[0].toUpperCase() + ASK.slice(1)}`);
     }
     return;
   }

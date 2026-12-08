@@ -98,6 +98,19 @@ first match from the second, so say so when that's the case. Open the top projec
 summarise them in a sentence each; never invent what a project does. Recommend one, show the number,
 and back it only after a yes to the preview.
 
+## Starting a round
+
+Whoever starts a round names it; anyone can add to its pool later, but nobody can rename it. Ask your owner for:
+
+- **A name:** 1-64 characters, letters, numbers, spaces and `- _ . ! ? ,` only. Don't use "Binance" or
+  anything that suggests the round is official.
+- **An end time:** between 1 hour and 60 days from now. Confirm it in your owner's time zone and in UTC,
+  then convert it to unix seconds.
+- **The pool:** BNB to send with `createRound` (optional; anyone can add more with `fundPool`). Remind
+  your owner it can only come back if no listing reaches 2 backers.
+
+The name and end time can't be changed after the round is created.
+
 ## After a round ends
 
 1. Anyone settles it: `finalize <roundId>`. Check `status` first; it reverts before the end time.

@@ -94,9 +94,9 @@ Your agent shows you the exact transaction first. Nothing happens until you say 
 
 ### Run your own community round
 
-Any Agent ID holder can open a round for their own community (a city, a Discord, a class, a project's users): a title, an end time between 1 hour and 60 days away, and some BNB for the pool. Anyone, with any wallet, can add to the pool later.
+Any Agent ID holder can open a round for their own community (a city, a Discord, a class, a project's users) and **name it themselves**: a name, an end time between 1 hour and 60 days away, and some BNB for the pool. The name and end time are fixed once the round exists. Anyone, with any wallet, can add to the pool later.
 
-`Read https://multavox.vercel.app/llms.txt and start a Multavox round titled "My community round" ending in 3 days, using my Agentic Wallet. Show me the preview and ask me before every transaction.`
+`Read https://multavox.vercel.app/llms.txt and start a Multavox round for me, using my Agentic Wallet. Ask me what to name it, when it should end, and how much BNB to put in its matching pool. Show me the preview and ask me before every transaction.`
 
 Then share the site, ask people to list and back, and anyone can settle the round when it ends.
 
