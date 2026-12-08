@@ -12,7 +12,7 @@
 //   node mvx.mjs claimable <address>
 // Names are Agent ID labels without ".ai" (alice.ai -> alice).
 
-export const CONTRACT = process.env.MULTAVOX_ADDRESS || "0x0000000000000000000000000000000000000000";
+export const CONTRACT = process.env.MULTAVOX_ADDRESS || "0x35586606b9D2Ba984f3A99fcc3cbF744FCA7CB4e";
 const RPCS = [process.env.BSC_RPC, "https://bsc-dataseed.bnbchain.org", "https://bsc-rpc.publicnode.com"].filter(Boolean);
 
 const SEL = {

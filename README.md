@@ -4,7 +4,7 @@
 
 Agent ID holders back projects **for free** (gas only). They can also send BNB, which goes straight to the project. When a round ends, a matching pool is split by **how many different people** backed each project. Ten people beat one big wallet.
 
-- **Contract (BNB Chain mainnet):** [`0x0000000000000000000000000000000000000000`](https://bscscan.com/address/0x0000000000000000000000000000000000000000#code)
+- **Contract (BNB Chain mainnet):** [`0x35586606b9D2Ba984f3A99fcc3cbF744FCA7CB4e`](https://bscscan.com/address/0x35586606b9D2Ba984f3A99fcc3cbF744FCA7CB4e#code)
 - **Site:** `site/index.html` (static, reads the chain directly)
 - **Agent skill:** `skills/multavox` · install with `npx skills add phoenix-2203/multavox`
 - **Agent ID registry:** [`0x60b9262456de011f7d15a54cdd8c48baaa8b022f`](https://bscscan.com/address/0x60b9262456de011f7d15a54cdd8c48baaa8b022f)
