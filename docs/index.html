@@ -102,6 +102,27 @@
   .hero-prompt figcaption { font-size: 14px; color: var(--muted); margin: 0 0 8px; }
   .hero-prompt pre.code { margin: 0; min-height: calc(4 * 1.5em + 22px); line-height: 1.5; }
   .small-print { font-size: 15px; }
+  .console { border: 1px solid var(--line-strong); border-radius: var(--radius-l); background: var(--code); margin: 0 0 24px; overflow: hidden; }
+  .console-head { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 12px 20px; border-bottom: 1px solid var(--line); font-family: var(--mono); font-size: 13px; color: var(--ink); }
+  .console-head .note { color: var(--muted); }
+  .console-body { padding: 20px; display: grid; gap: 14px; }
+  .field-row { display: grid; grid-template-columns: 110px 1fr; align-items: center; gap: 12px; font-family: var(--mono); font-size: 14px; }
+  .field-row > span:first-child { color: var(--muted); }
+  .field-row[hidden] { display: none; }
+  .field-row select, .field-row input { font: 500 14px/1.2 var(--mono); color: var(--ink); background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--radius-s); padding: 10px 12px; width: 100%; min-width: 0; }
+  .field-row select:focus, .field-row input:focus { outline: 2px solid var(--violet); outline-offset: 1px; }
+  .amt { display: flex; align-items: center; gap: 10px; max-width: 260px; }
+  .amt b { font-weight: 500; color: var(--muted); }
+  .field-row input[aria-invalid="true"] { border-color: var(--amber); }
+  .check { margin: 4px 0 0; padding: 14px 16px; border: 1px dashed var(--line-strong); border-radius: var(--radius-s); display: grid; gap: 8px; }
+  .check div { display: grid; grid-template-columns: 140px 1fr; gap: 12px; }
+  .check dt { color: var(--muted); font-size: 14px; }
+  .check dd { margin: 0; font-size: 14px; color: var(--ink); }
+  .console-act { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .console-status { margin: 0; font-family: var(--mono); font-size: 13px; color: var(--muted); min-height: 3em; }
+  .console-status.ok { color: var(--violet-deep); }
+  .console-status.bad { color: var(--amber-ink); }
+  @media (max-width: 600px) { .field-row, .check div { grid-template-columns: 1fr; gap: 6px; } }
   .get-backed { display: grid; grid-template-columns: 1fr 1.2fr; gap: 28px; margin-top: 28px; padding: 24px; border: 1px solid var(--line); border-radius: var(--radius-l); background: var(--surface); }
   .get-backed h3 { margin: 0 0 8px; font-size: 20px; font-weight: 600; letter-spacing: -0.025em; }
   .get-backed p { margin: 0; color: var(--muted); }
@@ -351,19 +372,37 @@
     <section class="block" id="sponsor" aria-labelledby="sponsor-title">
       <h2 id="sponsor-title">Sponsor a round, or start your own</h2>
       <p class="intro">Anyone can add BNB to a matching pool, with any wallet and no Agent ID needed. Any Agent ID holder can start a round for their own community.</p>
+      <div class="console" id="fund">
+        <div class="console-head"><span>Fund a matching pool</span><span class="note" id="fund-wallet-note">From any browser wallet on BNB Chain</span></div>
+        <div class="console-body">
+          <label class="field-row"><span>Round</span><select id="fund-round"><option value="">Loading rounds…</option></select></label>
+          <label class="field-row"><span>Amount</span><span class="amt"><input id="fund-amt" inputmode="decimal" autocomplete="off" value="0.01" aria-describedby="fund-check" /><b>BNB</b></span></label>
+          <label class="field-row" id="fund-wallet-row" hidden><span>Wallet</span><select id="fund-wallet"></select></label>
+          <dl class="check" id="fund-check">
+            <div><dt>Sends to</dt><dd><a class="mono" id="fund-to" href="#" target="_blank" rel="noopener">0x3558…CB4e</a> Multavox, verified</dd></div>
+            <div><dt>Calls</dt><dd class="mono" id="fund-call">fundPool(…)</dd></div>
+            <div><dt>Amount</dt><dd class="mono" id="fund-value">…</dd></div>
+            <div><dt>Can it come back?</dt><dd>Only if no listing reaches 2 backers by the end. Then you reclaim it with <span class="mono">refundPool</span>. Otherwise it's split among listings.</dd></div>
+          </dl>
+          <div class="console-act">
+            <button class="btn" type="button" id="fund-go">Connect wallet and fund</button>
+            <a class="btn ghost small" id="bscscan-write" href="#" target="_blank" rel="noopener">Or use BscScan</a>
+          </div>
+          <p class="console-status" id="fund-status" role="status" aria-live="polite">Your wallet will ask you to confirm. Check the amount and that it goes to 0x3558…CB4e.</p>
+        </div>
+      </div>
       <div class="duo">
         <div class="panel">
           <h3>Pool sponsors</h3>
           <p class="sub" id="sponsor-sub">Everyone who funded a pool, straight from the chain.</p>
           <ul class="feed" id="sponsors"><li><span class="note">Loading…</span></li></ul>
           <p style="margin:18px 0 0;display:flex;gap:10px;flex-wrap:wrap">
-            <button class="btn small" type="button" id="sponsor-btn">Copy sponsor prompt</button>
-            <a class="btn ghost small" id="bscscan-write" href="#" target="_blank" rel="noopener">Fund from any wallet on BscScan</a>
+            <button class="btn ghost small" type="button" id="sponsor-btn">Copy the prompt for my agent</button>
           </p>
         </div>
         <div class="panel">
           <h3>Start a round</h3>
-          <p class="sub">Pick a title and an end time, optionally seed the pool. Projects can list as soon as it's live.</p>
+          <p class="sub">Name it, choose when it ends, and optionally seed the pool. Needs an Agent ID. People can list as soon as it's live.</p>
           <pre class="code" id="start-prompt">Read https://multavox.vercel.app/llms.txt and start a Multavox round for me, using my Agentic Wallet. Ask me what to name it, when it should end, and how much BNB to put in its matching pool. Show me the preview and ask me before every transaction.</pre>
           <button class="btn ghost small" type="button" data-copy="start-prompt">Copy prompt</button>
         </div>
@@ -720,6 +759,8 @@ function renderSponsors(funds, names, rounds) {
   const id = open ? open.id : 0;
   $("sponsor-btn").dataset.prompt = `Read ${GUIDE} and add 0.001 BNB to the matching pool of Multavox round ${id}, using my Agentic Wallet. ${ASK[0].toUpperCase() + ASK.slice(1)}`;
   $("bscscan-write").href = `https://bscscan.com/address/${CONTRACT}#writeContract`;
+  $("fund-to").href = `https://bscscan.com/address/${CONTRACT}#code`;
+  $("fund-to").textContent = short(CONTRACT);
 }
 
 function renderSpotlight(rounds, backs, names) {
@@ -735,6 +776,107 @@ function renderSpotlight(rounds, backs, names) {
   const href = safeHref(p.link);
   $("s-act").innerHTML = (open ? `<button class="btn" type="button" data-prompt="${esc(promptFor(r, p))}">Copy the prompt for my agent</button>` : "") + (href ? `<a class="btn ghost small" href="${esc(href)}" target="_blank" rel="noopener nofollow">See the project</a>` : "");
 }
+
+/* ------------------------------------------------------------------ fund a pool from a browser wallet */
+const FUND_SEL = "0xda3a5f72"; // fundPool(uint256)
+const BSC = "0x38";
+let fundOpen = [];
+const wallets = [];
+window.addEventListener("eip6963:announceProvider", (e) => {
+  const d = e.detail;
+  if (!d || !d.provider || wallets.some((w) => w.info.uuid === d.info.uuid)) return;
+  wallets.push(d);
+  const sel = $("fund-wallet");
+  sel.innerHTML = wallets.map((w, i) => `<option value="${i}">${esc(w.info.name)}</option>`).join("");
+  $("fund-wallet-row").hidden = wallets.length < 2;
+});
+window.dispatchEvent(new Event("eip6963:requestProvider"));
+const walletProvider = () => (wallets.length ? wallets[Number($("fund-wallet").value) || 0].provider : window.ethereum || null);
+
+function toWei(v) {
+  v = String(v).trim();
+  if (!/^\d*(\.\d{0,18})?$/.test(v) || v === "" || v === ".") return null;
+  const [i, d = ""] = v.split(".");
+  const w = BigInt(i || "0") * 10n ** 18n + BigInt((d + "0".repeat(18)).slice(0, 18));
+  return w > 0n ? w : null;
+}
+const endsLabel = (t) => new Date(t * 1000).toLocaleString([], { weekday: "short", hour: "2-digit", minute: "2-digit" });
+
+function renderFundConsole(rounds) {
+  fundOpen = rounds.filter((r) => !r.finalized && Date.now() / 1000 < r.endsAt).sort((a, b) => b.id - a.id);
+  const sel = $("fund-round"), keep = sel.value;
+  const opts = fundOpen.map((r) => `<option value="${r.id}">Round ${r.id}, ${esc(r.title)}, pool ${bnb(r.pool)} BNB, ends ${esc(endsLabel(r.endsAt))}</option>`).join("") || '<option value="">No round is open right now</option>';
+  if (sel.dataset.sig !== opts) {
+    sel.innerHTML = opts; sel.dataset.sig = opts;
+    if (fundOpen.some((r) => String(r.id) === keep)) sel.value = keep;
+  }
+  updateFund();
+}
+
+function updateFund() {
+  const r = fundOpen.find((x) => String(x.id) === $("fund-round").value);
+  const wei = toWei($("fund-amt").value);
+  $("fund-amt").setAttribute("aria-invalid", wei ? "false" : "true");
+  $("fund-call").textContent = r ? `fundPool(${r.id})` : "fundPool(…)";
+  $("fund-value").textContent = wei ? `${bnb(wei, 6)} BNB (${wei} wei)` : "Enter an amount, like 0.01";
+  if (!$("fund-go").dataset.busy) $("fund-go").disabled = !r || !wei;
+}
+
+function fundStatus(text, kind) {
+  const el = $("fund-status");
+  el.className = "console-status" + (kind ? " " + kind : "");
+  el.innerHTML = text;
+}
+
+async function fundPool() {
+  const r = fundOpen.find((x) => String(x.id) === $("fund-round").value);
+  const wei = toWei($("fund-amt").value);
+  if (!r || !wei) return;
+  if (r.endsAt - Date.now() / 1000 < 120) return fundStatus("This round is about to end. Pick another round.", "bad");
+  const eth = walletProvider();
+  if (!eth) return fundStatus("No browser wallet found. Open this page in your wallet's built-in browser (Rabby, MetaMask, Trust, OKX and others), or use BscScan.", "bad");
+  const btn = $("fund-go");
+  btn.dataset.busy = "1"; btn.disabled = true;
+  try {
+    fundStatus("Waiting for your wallet to connect…");
+    const [from] = await eth.request({ method: "eth_requestAccounts" });
+    if (!from) throw new Error("No account was shared.");
+    if ((await eth.request({ method: "eth_chainId" })) !== BSC) {
+      fundStatus("Asking your wallet to switch to BNB Chain…");
+      try {
+        await eth.request({ method: "wallet_switchEthereumChain", params: [{ chainId: BSC }] });
+      } catch (e) {
+        if (e && e.code === 4902) await eth.request({ method: "wallet_addEthereumChain", params: [{ chainId: BSC, chainName: "BNB Smart Chain", nativeCurrency: { name: "BNB", symbol: "BNB", decimals: 18 }, rpcUrls: ["https://bsc-dataseed.bnbchain.org"], blockExplorerUrls: ["https://bscscan.com"] }] });
+        else throw e;
+      }
+      if ((await eth.request({ method: "eth_chainId" })) !== BSC) throw new Error("Your wallet is not on BNB Chain. Nothing was sent.");
+    }
+    fundStatus(`Confirm in your wallet: ${bnb(wei, 6)} BNB to ${short(CONTRACT)}, round ${r.id}.`);
+    const data = FUND_SEL + BigInt(r.id).toString(16).padStart(64, "0");
+    const hash = await eth.request({ method: "eth_sendTransaction", params: [{ from, to: CONTRACT, value: "0x" + wei.toString(16), data }] });
+    const link = `<a href="https://bscscan.com/tx/${esc(hash)}" target="_blank" rel="noopener">${esc(hash.slice(0, 10))}…</a>`;
+    fundStatus(`Sent ${link}. Waiting for BNB Chain to confirm…`);
+    for (let i = 0; i < 60; i++) {
+      await new Promise((res) => setTimeout(res, 3000));
+      const rc = await rpc("eth_getTransactionReceipt", [hash]).catch(() => null);
+      if (!rc) continue;
+      if (rc.status === "0x1") {
+        fundStatus(`Done. ${bnb(wei, 6)} BNB added to round ${r.id}'s pool, ${link}. You're on the sponsors list.`, "ok");
+        load.sig = null; load();
+      } else fundStatus(`The transaction failed on-chain, ${link}. Nothing was added; only the network fee was spent.`, "bad");
+      return;
+    }
+    fundStatus(`Still waiting for confirmation. Check it on BscScan: ${link}.`);
+  } catch (e) {
+    const msg = e && (e.code === 4001 || /reject|denied|cancel/i.test(e.message || "")) ? "You cancelled in your wallet. Nothing was sent." : esc((e && (e.shortMessage || e.message)) || "Something went wrong. Nothing was sent.");
+    fundStatus(msg, "bad");
+  } finally {
+    delete btn.dataset.busy; updateFund();
+  }
+}
+$("fund-round").addEventListener("change", updateFund);
+$("fund-amt").addEventListener("input", updateFund);
+$("fund-go").addEventListener("click", fundPool);
 
 /* ------------------------------------------------------------------ load */
 async function load() {
@@ -758,6 +900,7 @@ async function load() {
     renderFeed(backs, names, rounds);
     renderIntegrity(rounds, backs, names);
     renderSponsors(funds, names, rounds);
+    renderFundConsole(rounds);
     renderSpotlight(rounds, backs, names);
   } catch (e) {
     $("rounds").innerHTML = `<div class="ledger"><div class="empty">Couldn't reach BNB Chain (${esc(e.message)}). Refresh to try again.</div></div>`;

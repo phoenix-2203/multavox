@@ -169,7 +169,8 @@ Money can only leave the contract to a builder's match or back to a sponsor who 
 **Trust**
 - **Integrity check.** Runs Vitalik Buterin's pairwise-bounded formula on the public backings and shows it next to the live share, and flags project owners who back each other.
 - **Latest marks.** Every backing, live from the chain, with verified names.
-- **Sponsors list.** Everyone who funded a pool, from `PoolFunded` events, with a one-click way to add to a pool from any wallet.
+- **Sponsors list.** Everyone who funded a pool, from `PoolFunded` events.
+- **Fund a pool from any browser wallet.** A console on the site: pick an open round, type an amount, check exactly what will be sent (contract, `fundPool(round)`, amount, and when it can come back), then connect Rabby, MetaMask, Trust, OKX or another browser wallet. It switches the wallet to BNB Chain, sends the transaction for you to confirm, and follows it until it's confirmed. No sign-in, no QR codes, no approvals. Sending BNB straight to the contract address is rejected on purpose, so money can't land without a round.
 - **Live chain line.** The header shows the current BNB Chain block, so you can see the page is reading live data.
 
 ## Use cases
