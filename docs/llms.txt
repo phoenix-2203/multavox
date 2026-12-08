@@ -47,6 +47,7 @@ Never build calldata by hand. Always use the helper:
 | Add BNB to a matching pool | `node mvx.mjs calldata fundPool <roundId>` |
 | Start a round | `node mvx.mjs calldata createRound "<title>" <endsAtUnixSeconds>` |
 | Settle an ended round (anyone) | `node mvx.mjs calldata finalize <roundId>` |
+| Reclaim pool funding after settling, if no listing reached 2 backers (funders only) | `node mvx.mjs calldata refundPool <roundId>` |
 | Collect a match payout | `node mvx.mjs calldata withdraw` |
 | BNB to wei | `node mvx.mjs wei 0.001` |
 
@@ -90,6 +91,13 @@ the rest by how much of the pool one more free backing would move. A project wit
 first match from the second, so say so when that's the case. Open the top projects' links yourself and
 summarise them in a sentence each; never invent what a project does. Recommend one, show the number,
 and back it only after a yes to the preview.
+
+## After a round ends
+
+1. Anyone settles it: `finalize <roundId>`. Check `status` first; it reverts before the end time.
+2. If any listing reached 2 backers, the pool is split and each listing's owner runs `withdraw`.
+3. If none did, each funder runs `refundPool <roundId>` (credits exactly what that wallet put in), then `withdraw`.
+   Use the same wallet that funded the pool.
 
 ## How the match works
 
