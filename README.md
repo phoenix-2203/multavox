@@ -4,7 +4,7 @@
 
 **One person, one mark. The pool follows the people.**
 
-Multavox is quadratic funding on BNB Chain where **one Agent ID is one backer**. A sponsor puts BNB in a round's matching pool, builders list their projects, and Agent ID holders back the ones they believe in, **for free**. When the round ends, the pool is split by **how many different verified people** backed each project, not by who has the most money or the most wallets. Your AI agent does the backing from your Binance Agentic Wallet, and nothing happens without your yes. Nobody in the middle, Multavox included, can take the pool.
+Multavox is quadratic funding on BNB Chain where **one Agent ID is one backer**. A sponsor puts BNB in a round's matching pool, people list a project, an idea or themselves, and Agent ID holders back the ones they believe in, **for free**. When the round ends, the pool is split by **how many different verified people** backed each project, not by who has the most money or the most wallets. Your AI agent does the backing from your Binance Agentic Wallet, and nothing happens without your yes. Nobody in the middle, Multavox included, can take the pool.
 
 **Not just hackathons.** Any community can run a round: an ecosystem fund picking which tools to support, a protocol letting its users choose what gets built on it, a local builder hub funding its members, a hackathon adding a people's-choice prize. It starts with BNB Chain builders because that's where Agent ID lives.
 
@@ -54,7 +54,7 @@ And the sponsor has a problem too. They want their money to follow what real use
 Multavox makes the vote the identity. Every Binance Agentic Wallet user can claim **one** `name.ai` Agent ID, and the contract checks it on-chain in the same transaction as the backing:
 
 - **Backers** back any project in an open round, once each, **for free** (gas only). One Agent ID is one mark, so extra wallets add nothing. They can optionally send BNB, which goes straight to the builder.
-- **Builders** list one project per round and get a live, verifiable count of real people backing them, plus a share of the pool.
+- **Builders and creators** list one thing per round (a project, an idea, or themselves, as a title and a link) and get a live, verifiable count of real people backing them, plus a share of the pool.
 - **Sponsors** fund a round's pool and get a result they can trust: the money follows verified people, with no committee and nothing to farm.
 - **Nobody in the middle** holds the money. The contract has no owner and no admin. Anyone can settle a round when it ends; builders withdraw their own match.
 
@@ -298,6 +298,22 @@ node skills/multavox/scripts/mvx.mjs calldata back <roundId> <projectId> <name>
 **Publish the site.** Settings → Pages → Source: **GitHub Actions**. The `Site` workflow deploys `docs/` with fresh badges on every push and every 10 minutes. `vercel.json` is included for a Vercel deploy as well.
 
 ## Roadmap
+
+### v2: rounds for a purpose (sponsor eligibility)
+
+Today a round is open: any Agent ID holder can list anything, which is right for a community round. A sponsor who wants, say, **only DeFi projects** needs a way to keep a wallet project out. v2 adds that without giving anyone power over the money:
+
+| | Open round (today) | Reviewed round (v2) |
+|---|---|---|
+| Who can list | Any Agent ID holder | Any Agent ID holder can **apply** |
+| What a listing needs | A title and a link | Approval by the round's sponsor, against rules written into the round ("DeFi on BNB Chain, live product, open source") |
+| Before approval | n/a | Shown as *pending*; can't be backed or matched |
+| Sponsor's power | None | Approve during the application window only, on-chain and public, with an optional reason. **Can't remove a project once backing opens, and never touches the pool** |
+| Who decides the split | Backers | Still backers. The sponsor decides who's eligible, the crowd decides who gets what |
+
+A DeFi sponsor's round then works like this: a wallet project applies, stays pending, can't be backed and gets nothing; DeFi projects are approved before backing opens and compete for the pool on verified support. Later: **categories** (one round, several lanes such as DeFi, wallets and tools, each with its own pool) and **pre-approved lists** (for example, only Agent IDs from a given hackathon).
+
+### Also planned
 
 - **Bounded payouts on-chain:** pay the pairwise-bounded share the integrity check already computes, so colluding pairs earn less automatically.
 - **Matching caps and eligibility per round,** set by the sponsor when they open it.

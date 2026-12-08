@@ -43,7 +43,7 @@ Never build calldata by hand. Always use the helper:
 | Rounds, projects, live match estimates | `node mvx.mjs status` |
 | Where one more free backing moves the most | `node mvx.mjs rank <ownerAddress>` |
 | Back a project | `node mvx.mjs calldata back <roundId> <projectId> <name>` |
-| List your owner's project | `node mvx.mjs calldata addProject <roundId> "<title>" <link> <name>` |
+| List your owner's project, idea or themselves | `node mvx.mjs calldata addProject <roundId> "<title>" <link> <name>` |
 | Add BNB to a matching pool | `node mvx.mjs calldata fundPool <roundId>` |
 | Start a round | `node mvx.mjs calldata createRound "<title>" <endsAtUnixSeconds>` |
 | Settle an ended round (anyone) | `node mvx.mjs calldata finalize <roundId>` |
@@ -67,6 +67,21 @@ that the caller owns it.
    `baw contract-call preview --binanceChainId 56 --from <address> --to 0x35586606b9D2Ba984f3A99fcc3cbF744FCA7CB4e --value <wei> --inputData <calldata> --json`
 6. After an explicit yes: `baw contract-call execute --requestId <requestId> --json`. If confirmation
    is required, tell your owner to approve it in the Binance App. Report the hash with a BscScan link.
+
+## Listing: a project, an idea, or yourself
+
+A listing doesn't have to be a finished product. Ask your owner which it is, then ask for:
+
+- **A project:** its name as the title, and its repo or site as the link.
+- **An idea:** a short title for the idea, and a link to a post that explains it (an X post works).
+- **Themselves:** their name and what they do as the title (for example "Kemi, BNB Chain explainer threads"),
+  and their X profile or portfolio as the link.
+
+Titles: at most 64 characters, using only letters, numbers, spaces and `- _ . ! ? ,` (no colons, quotes,
+apostrophes or emoji). Links: at most 120 characters, no spaces or quotes; use the full https:// URL.
+If the owner's title has other characters, suggest a version that fits and ask before using it.
+One listing per Agent ID per round.
+Show your owner the title and link before the preview. Never invent either.
 
 ## "Put my voice where it matters most"
 

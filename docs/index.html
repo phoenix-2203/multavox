@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Multavox: many voices, one match</title>
-<meta name="description" content="Back BNB Chain projects for free with your Agent ID. One verified person, one mark. The matching pool follows how many different people back each project." />
+<meta name="description" content="Back projects, ideas and people for free with your Agent ID. One verified person, one mark. The matching pool follows how many different people back each listing." />
 <meta name="theme-color" content="#100F1A" />
 <script>
   // Dark by default; remember the visitor's choice. Runs before the page paints.
@@ -102,6 +102,11 @@
   .hero-prompt figcaption { font-size: 14px; color: var(--muted); margin: 0 0 8px; }
   .hero-prompt pre.code { margin: 0; min-height: calc(4 * 1.5em + 22px); line-height: 1.5; }
   .small-print { font-size: 15px; }
+  .get-backed { display: grid; grid-template-columns: 1fr 1.2fr; gap: 28px; margin-top: 28px; padding: 24px; border: 1px solid var(--line); border-radius: var(--radius-l); background: var(--surface); }
+  .get-backed h3 { margin: 0 0 8px; font-size: 20px; font-weight: 600; letter-spacing: -0.025em; }
+  .get-backed p { margin: 0; color: var(--muted); }
+  .get-backed pre.code { margin: 0 0 12px; }
+  @media (max-width: 800px) { .get-backed { grid-template-columns: 1fr; } }
   .chain-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 18px 28px; margin: 0 0 28px; }
   .chain-facts div { margin: 0; }
   .chain-facts dt { font-size: 13px; color: var(--muted); margin: 0 0 4px; }
@@ -247,7 +252,7 @@
     <section class="hero" aria-labelledby="hero-title">
       <div class="hero-copy">
         <h1 id="hero-title">One person,<br />one mark.</h1>
-        <p class="lead">Back BNB Chain projects for free with your Agent ID. When the round ends, the matching pool goes to the projects the most different people backed. Extra wallets can't make extra marks, so your single free mark moves real money.</p>
+        <p class="lead">List a project, an idea or yourself, and back others for free with your Agent ID. When the round ends, the matching pool goes to what the most different people backed. Extra wallets can't make extra marks, so your single free mark moves real money.</p>
         <p class="actions">
           <button class="btn" id="worth-btn" type="button" data-copy="hero-prompt">Copy the prompt for my agent</button>
           <a class="btn ghost" href="#setup">Get set up</a>
@@ -281,8 +286,18 @@
 
     <section class="block" id="projects" aria-labelledby="projects-title">
       <h2 id="projects-title">Where your mark matters most</h2>
-      <p class="intro">Projects ranked by how much of the pool one more free mark would move to them. A project needs at least two different people before it gets any match, so the second person unlocks it.</p>
-      <div id="rounds" style="min-height:320px"><div class="ledger"><div class="empty">Loading projects from BNB Chain…</div></div></div>
+      <p class="intro">Projects, ideas and people, ranked by how much of the pool one more free mark would move to them. Each needs at least two different people before it gets any match, so the second person unlocks it.</p>
+      <div id="rounds" style="min-height:170px"><div class="ledger"><div class="empty">Loading projects from BNB Chain…</div></div></div>
+      <div class="get-backed">
+        <div>
+          <h3>Want people to back you?</h3>
+          <p>List a project, an idea or yourself: a title and a link. A repo or site for a project, an X post explaining an idea, or your X profile if it's you. One listing per Agent ID per round. You can't back yourself, so bring two people to unlock your share.</p>
+        </div>
+        <div>
+          <pre class="code" id="list-prompt">Read https://phoenix-2203.github.io/multavox/llms.txt and list me in Multavox round 0 ("Agent ID Builders Round"), using my Agentic Wallet. Ask me whether it's a project, an idea or myself, plus a title and a link, then show me the preview, and ask me before every transaction.</pre>
+          <button class="btn ghost small" type="button" data-copy="list-prompt">Copy the prompt to list</button>
+        </div>
+      </div>
     </section>
 
     <section class="block" aria-label="Live activity">
@@ -614,8 +629,12 @@ function renderRound(round, backs, names, bounded) {
       <span><b class="num">${round.backings}</b> backings</span>
       <span>Round ${round.id}</span>
     </div>
-    <div class="ledger">${body || `<div class="empty">No projects yet. Be the first: use “Copy the prompt for my agent” at the top to list yours.</div>`}</div>
+    <div class="ledger">${body || `<div class="empty">Nothing listed yet. Be the first: list a project, an idea or yourself with the prompt below.</div>`}</div>
   </div>`;
+}
+
+function listPrompt(r) {
+  return `Read ${GUIDE} and list me in Multavox round ${r.id} ("${r.title}"), using my Agentic Wallet. Ask me whether it's a project, an idea or myself, plus a title and a link, then ${ASK}`;
 }
 
 function setHeroPrompt(text) {
@@ -634,12 +653,13 @@ function renderWorth(rounds) {
     }
   }
   const open = rounds.filter((r) => !r.finalized && Date.now() / 1000 < r.endsAt);
+  if (open.length) { const lp = $("list-prompt"), t = listPrompt(open[0]); if (lp.textContent !== t) lp.textContent = t; }
   if (!best) {
     $("worth-big").textContent = "Your first mark";
     if (open.length) {
       const r = open[0];
-      $("worth-where").textContent = "No projects are listed yet. List yours, then the first two people to back it unlock its match.";
-      setHeroPrompt(`Read ${GUIDE} and list my project in Multavox round ${r.id} ("${r.title}"), using my Agentic Wallet. Ask me for the title and link, ${ASK}`);
+      $("worth-where").textContent = "Nothing is listed yet. List a project, an idea or yourself, then the first two people to back it unlock its match.";
+      setHeroPrompt(listPrompt(r));
     } else {
       $("worth-where").textContent = "No round is open right now. Anyone can start one.";
       setHeroPrompt(`Read ${GUIDE} and start a Multavox round titled "My community round" ending in 3 days, using my Agentic Wallet. ${ASK[0].toUpperCase() + ASK.slice(1)}`);

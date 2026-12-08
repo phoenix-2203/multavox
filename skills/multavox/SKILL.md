@@ -1,6 +1,6 @@
 ---
 name: multavox
-description: Back BNB Chain projects on Multavox with a Binance Agentic Wallet, list your own project, or check a funding round. Multavox is quadratic funding where one Agent ID (name.ai) is one backer. Use when the user mentions Multavox, backing or supporting a project with BNB, a matching pool or funding round, or quadratic funding with their Agent ID.
+description: Back projects, ideas and people on Multavox with a Binance Agentic Wallet, list your own project, idea or yourself, or check a funding round. Multavox is quadratic funding where one Agent ID (name.ai) is one backer. Use when the user mentions Multavox, backing or supporting a project with BNB, a matching pool or funding round, or quadratic funding with their Agent ID.
 ---
 
 # Multavox
@@ -28,7 +28,9 @@ If the `binance-agentic-wallet` skill is installed, follow its rules too; they t
 | Rank where one more free backing moves the most | `node scripts/mvx.mjs rank <yourAddress>` |
 | BNB to wei | `node scripts/mvx.mjs wei 0.0001` |
 | Calldata to back a project | `node scripts/mvx.mjs calldata back <roundId> <projectId> <name>` |
-| Calldata to list a project | `node scripts/mvx.mjs calldata addProject <roundId> "<title>" <link> <name>` |
+| Calldata to list a project, an idea or yourself | `node scripts/mvx.mjs calldata addProject <roundId> "<title>" <link> <name>` |
+
+A listing can be a project (repo or site link), an idea (link to a post explaining it) or the owner themselves (X profile or portfolio). Titles: 1-64 characters, letters, numbers, spaces and `- _ . ! ? ,` only; links up to 120 characters with no spaces or quotes. The helper refuses anything else with a clear message; suggest a fitting title and ask before using it.
 | Calldata to add to a matching pool | `node scripts/mvx.mjs calldata fundPool <roundId>` |
 | Calldata to start a round | `node scripts/mvx.mjs calldata createRound "<title>" <endsAtUnixSeconds>` |
 | Calldata to settle an ended round | `node scripts/mvx.mjs calldata finalize <roundId>` |

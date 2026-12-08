@@ -159,6 +159,15 @@ const out = (x) => console.log(typeof x === "string" ? x : JSON.stringify(x, nul
 try {
   if (cmd === "calldata") {
     const [fn, ...v] = a;
+    // Same rules as the contract, so a bad title fails here with a clear message, not as a revert.
+    const okName = (t) => /^[a-z0-9-]{1,64}$/.test(t);
+    const okTitle = (t) => /^[a-zA-Z0-9 _.!?,-]{1,64}$/.test(t);
+    const okLink = (t) => t.length > 0 && t.length <= 120 && !/[\x00-\x20\x7f-\uffff"'<>\\`]/.test(t);
+    const name = fn === "addProject" ? v[3] : fn === "back" ? v[2] : fn === "verifyName" ? v[0] : "";
+    if (name && !okName(name)) throw new Error(`name "${name}" must be the Agent ID without .ai: lowercase letters, numbers and - only`);
+    if ((fn === "addProject" || fn === "createRound") && !okTitle(v[fn === "addProject" ? 1 : 0] || ""))
+      throw new Error("title must be 1-64 characters: letters, numbers, spaces and - _ . ! ? , only (no colons, quotes, apostrophes or emoji)");
+    if (fn === "addProject" && !okLink(v[2] || "")) throw new Error("link must be 1-120 characters with no spaces, quotes or angle brackets");
     const builders = {
       back: () => call(SEL.back, ["uint", "uint", "string"], [v[0], v[1], v[2] || ""]),
       verifyName: () => call(SEL.verifyName, ["string"], [v[0]]),
