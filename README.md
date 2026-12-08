@@ -5,7 +5,7 @@
 Agent ID holders back projects **for free** (gas only). They can also send BNB, which goes straight to the project. When a round ends, a matching pool is split by **how many different people** backed each project. Ten people beat one big wallet.
 
 - **Contract (BNB Chain mainnet):** [`0x35586606b9D2Ba984f3A99fcc3cbF744FCA7CB4e`](https://bscscan.com/address/0x35586606b9D2Ba984f3A99fcc3cbF744FCA7CB4e#code)
-- **Site:** `docs/index.html` (static, reads the chain directly)
+- **Site:** [phoenix-2203.github.io/multavox](https://phoenix-2203.github.io/multavox/) (static, reads the chain directly)
 - **Agent skill:** `skills/multavox` · install with `npx skills add phoenix-2203/multavox`
 - **Agent ID registry:** [`0x60b9262456de011f7d15a54cdd8c48baaa8b022f`](https://bscscan.com/address/0x60b9262456de011f7d15a54cdd8c48baaa8b022f)
 
@@ -36,6 +36,14 @@ A token-gated or plain-NFT-gated version would break: tokens and NFTs can be spl
 3. **Back projects.** Holders call `back(roundId, projectId, name)`. It is free; any BNB sent is forwarded to the project owner in the same transaction. Each Agent ID backs a project once for free and may add BNB later. `estimateMatches` shows live shares.
 4. **Settle.** After `endsAt`, anyone calls `finalize`. Matches are credited and owners `withdraw`. If no project had two or more backers, pool funders reclaim their BNB with `refundPool` + `withdraw`.
 
+## What the site shows
+
+- **Your mark's worth.** For every project, the site computes how much of the pool one more free backing would move, with the same integer math as the contract, and ranks projects by it. A project with one backer gets no match until a second person joins, so the site flags "1 more person unlocks it".
+- **One mark per person.** The hero shows one ink mark per verified backer, read from `Backed` events.
+- **Proof of Community.** Each project gets a shareable page (`?round=0&project=2`) and a live badge, `docs/badges/r<round>-p<project>.svg`, rebuilt every 10 minutes by `.github/workflows/site.yml`.
+- **Integrity check.** The site runs Vitalik Buterin's [pairwise-bounded](https://ethresear.ch/t/pairwise-coordination-subsidies-a-new-quadratic-funding-design/5553) formula on public backings and shows it beside the live share, and flags project owners who back each other. The contract pays the live share; the check is shown for transparency.
+- **Sponsors.** Everyone who funded a pool, from `PoolFunded` events, plus a one-click way to add to a pool from any wallet.
+
 ## Built for agents
 
 Agent IDs sit in Binance Agentic Wallets, which an AI agent operates through the `baw` CLI. A web page with a "connect wallet" button cannot reach them. Multavox ships as an installable skill (`skills/multavox/SKILL.md`) that follows the official Developer Mode flow:
@@ -44,6 +52,8 @@ Agent IDs sit in Binance Agentic Wallets, which an AI agent operates through the
 2. Reads the round with `scripts/mvx.mjs status` (no dependencies; plain `eth_call`).
 3. Builds calldata with `scripts/mvx.mjs calldata …`. The encoder is tested byte-for-byte against ethers.
 4. Runs `baw contract-call preview`, shows the parsed transaction and risks, and executes only after an explicit yes.
+
+**Concierge.** "Use the multavox skill to put my voice where it matters most." `scripts/mvx.mjs rank <address>` ranks open projects by how much of the pool one free backing would move, skipping the user's own and already-backed projects. The agent reads the top projects' links, recommends one with the numbers, and backs it after a yes.
 
 The site gives every project a "Back" button that copies a ready-made prompt for the holder's agent.
 
@@ -94,7 +104,7 @@ ETHERSCAN_API_KEY=... npx hardhat verify --network bsc <contractAddress> 0x60b92
 
 Keep the private key in your shell only. Never commit it.
 
-**Publish the site.** Settings → Pages → Source "Deploy from a branch" → branch `main`, folder `/docs`. The site goes live at https://phoenix-2203.github.io/multavox/
+**Publish the site.** Settings → Pages → Source: **GitHub Actions**. The `Site` workflow deploys `docs/` with fresh badges on every push and every 10 minutes. The site is live at https://phoenix-2203.github.io/multavox/
 
 ## Repository
 
@@ -104,6 +114,8 @@ contracts/test/MockAgentID.sol   test-only registry mock
 test/Multavox.test.js            unit + mainnet-fork tests
 skills/multavox/                 agent skill (SKILL.md + scripts/mvx.mjs)
 docs/index.html                  static site
+scripts/badges.mjs               builds the live Proof of Community badges
+.github/workflows/site.yml       deploys the site and badges every 10 minutes
 scripts/deploy.js                Hardhat deploy
 scripts/set-address.js           writes the deployed address everywhere
 Multavox.flat.sol                single-file source for Remix / BscScan
