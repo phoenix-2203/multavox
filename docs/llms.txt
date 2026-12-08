@@ -57,6 +57,22 @@ Never build calldata by hand. Always use the helper:
 | Collect a match payout | `node mvx.mjs calldata withdraw` |
 | BNB to wei | `node mvx.mjs wei 0.001` |
 
+If you can't run the helper, encode with a real ABI library using these exact signatures, and check the
+first 4 bytes. Note `endsAt` is a **uint64**, not uint256: `createRound(string,uint256)` gives `0x7a05a2f1`,
+which the contract doesn't have, and the transaction fails.
+
+| Function | Selector |
+| --- | --- |
+| `createRound(string,uint64)` (send the pool as value in the same transaction) | `0xe4d3c852` |
+| `fundPool(uint256)` | `0xda3a5f72` |
+| `addProject(uint256,string,string,string)` | `0xfbdf4dd8` |
+| `back(uint256,uint256,string)` | `0xbcdbc859` |
+| `finalize(uint256)` | `0x05261aea` |
+| `refundPool(uint256)` | `0x0e8a01bc` |
+| `withdraw()` | `0x3ccfd60b` |
+
+Round ids count up from 0 in creation order; `status` shows the newest rounds and `roundCount`.
+
 `<name>` is the owner's Agent ID without `.ai` (`alice.ai` is `alice`). The contract checks on-chain
 that the caller owns it.
 
