@@ -56,8 +56,9 @@
   .bar { display: flex; align-items: center; justify-content: space-between; padding: 22px 0; gap: 16px; }
   .mark { display: flex; align-items: center; gap: 9px; font-weight: 600; font-size: 19px; letter-spacing: -0.02em; text-decoration: none; color: var(--ink); }
   .mark svg { width: 28px; height: 28px; flex: none; }
-  .mark svg path { fill: none; stroke: currentColor; stroke-width: 3.6; stroke-linejoin: round; stroke-linecap: round; }
-  .mark svg circle { fill: var(--violet); }
+  .mark svg path { fill: none; stroke: currentColor; stroke-opacity: .45; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+  .mark svg circle { fill: currentColor; }
+  .mark svg circle.one { fill: var(--violet); }
   .bar nav { display: flex; gap: 22px; font-size: 15px; }
   .bar nav a { color: var(--muted); text-decoration: none; }
   .bar nav a:hover { color: var(--ink); }
@@ -229,7 +230,7 @@
 <body>
 <div class="wrap">
   <header class="bar">
-    <a class="mark" href="./"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M5 26 H11 L18 40 L27 8 H44"/><circle cx="30.5" cy="20" r="3.3"/><circle cx="37.5" cy="20" r="3.3"/><circle cx="34" cy="27.5" r="3.3"/></svg>Multavox</a>
+    <a class="mark" href="./"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 12 L18 22 L24 38 L30 22 L40 12"/><circle cx="8" cy="12" r="3.6"/><circle cx="18" cy="22" r="3.6"/><circle cx="30" cy="22" r="3.6"/><circle cx="40" cy="12" r="3.6"/><circle class="one" cx="24" cy="38" r="5.2"/></svg>Multavox</a>
     <div class="bar-right">
       <nav aria-label="Sections">
         <a href="#projects">Projects</a>
