@@ -706,7 +706,7 @@ function renderRound(round, backs, names, bounded) {
   const body = rows.map(({ p, v, backersOf }, i) => {
     const href = safeHref(p.link);
     const inside = backersOf.filter((a) => owners.has(a));
-    const known = backersOf.map((a) => `<span class="dot ${owners.has(a) ? "inside" : ""}" title="${esc(ownerName(a, names))}"></span>`);
+    const known = backersOf.map((a) => `<span class="dot ${owners.has(a) ? "inside" : ""}" title="${esc(ownerName(a, names))}${owners.has(a) ? ", also listed in this round" : ""}"></span>`);
     for (let k = known.length; k < p.backers; k++) known.push('<span class="dot" title="Verified backer"></span>');
     const strip = known.join("") || '<span class="note">No marks yet</span>';
     const share = round.finalized ? p.matched : p.est;
@@ -725,7 +725,7 @@ function renderRound(round, backs, names, bounded) {
           <span class="rank num">${i + 1}</span>
           <span><span class="ptitle">${esc(p.title)}</span><br /><span class="psub">by ${esc(ownerName(p.owner, names))}${href ? ", " + esc(new URL(href).hostname.replace(/^www\./, "")) : ""}</span></span>
         </button>
-        <span class="strip-col"><span class="strip">${strip}</span><span class="people num">${p.backers} ${p.backers === 1 ? "person" : "people"}${inside.length ? ` · ${inside.length} from project owners` : ""}</span></span>
+        <span class="strip-col"><span class="strip">${strip}</span><span class="people num">${p.backers} ${p.backers === 1 ? "person" : "people"}${inside.length ? ` · ${inside.length} also listed` : ""}</span></span>
         <span class="moves">${moves}</span>
         <span class="row-act">${open ? `<button class="btn small" type="button" data-prompt="${esc(promptFor(round, p))}">Back for free</button><button class="btn ghost small" type="button" data-aipro="${esc(backAiPro(round, p))}">Via Binance AI Pro</button>` : ""}</span>
       </div>
@@ -905,7 +905,7 @@ function renderIntegrity(rounds, backs, names) {
     const b = Math.round(bounded[i] * 10000) / 100, diff = b - live[i];
     return `<tr><td>${esc(p.title)}</td><td class="r num">${live[i]}%</td><td class="r num">${b}%</td><td class="r num ${diff < -5 ? "flag" : ""}">${diff > 0 ? "+" : ""}${Math.round(diff * 100) / 100}</td></tr>`;
   }).join("");
-  // Mutual backing between project owners
+  // Mutual backing between people who listed
   const mine = backs.filter((b) => b.round === r.id);
   const ownerOf = {}; r.projects.forEach((p) => (ownerOf[p.id] = p.owner));
   const backed = new Set(mine.map((b) => b.backer + ">" + ownerOf[b.project]));
@@ -913,10 +913,10 @@ function renderIntegrity(rounds, backs, names) {
   const ownersList = [...new Set(r.projects.map((p) => p.owner))];
   for (let a = 0; a < ownersList.length; a++) for (let b = a + 1; b < ownersList.length; b++) {
     const x = ownersList[a], y = ownersList[b];
-    if (backed.has(x + ">" + y) && backed.has(y + ">" + x)) flags.push(`${ownerName(x, names)} and ${ownerName(y, names)} own projects and back each other.`);
+    if (backed.has(x + ">" + y) && backed.has(y + ">" + x)) flags.push(`${ownerName(x, names)} and ${ownerName(y, names)} both listed and back each other.`);
   }
   $("int-body").innerHTML = `<table class="int"><thead><tr><th>${esc(r.title)}</th><th class="r">Live share</th><th class="r">Checked share</th><th class="r">Gap</th></tr></thead><tbody>${rows}</tbody></table>
-    ${flags.length ? `<ul class="flags">${flags.map((f) => `<li>${esc(f)}</li>`).join("")}</ul>` : '<p class="note" style="margin-top:12px">No project owners back each other.</p>'}`;
+    ${flags.length ? `<ul class="flags">${flags.map((f) => `<li>${esc(f)}</li>`).join("")}</ul>` : '<p class="note" style="margin-top:12px">No two people who listed back each other.</p>'}`;
 }
 
 function renderSponsors(funds, names, rounds) {
