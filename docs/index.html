@@ -68,7 +68,7 @@
   .live { display: inline-flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 12px; color: var(--muted); white-space: nowrap; }
   .live i { width: 6px; height: 6px; border-radius: 50%; background: var(--ghost); }
   .live.on i { background: var(--violet); box-shadow: 0 0 0 3px var(--violet-soft); animation: beat 3s ease-in-out infinite; }
-  .live .blk { display: inline-block; min-width: 16ch; }
+  .live .blk { display: inline-block; min-width: 18ch; }
   @keyframes beat { 50% { box-shadow: 0 0 0 6px transparent; } }
   .theme svg { width: 16px; height: 16px; }
 
@@ -87,6 +87,7 @@
   .hero h1 { font-size: clamp(46px, 7vw, 88px); line-height: 0.96; letter-spacing: -0.045em; font-weight: 600; margin: 0 0 24px; }
   .actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 0; }
   .hero .lead { font-size: 18px; color: var(--muted); max-width: 46ch; margin: 0 0 28px; }
+  .worth[hidden] { display: none; }
   .worth { border-top: 1px solid var(--line); margin-top: 22px; padding-top: 20px; min-height: 150px; }
   .worth .label { color: var(--muted); font-size: 15px; margin: 0 0 4px; }
   .worth .big { font-size: 38px; font-weight: 600; letter-spacing: -0.035em; line-height: 1.05; margin: 0; color: var(--violet-deep); }
@@ -321,11 +322,11 @@
       <div class="field">
         <div class="field-top">
           <p class="count num" id="field-count">0</p>
-          <p class="count-label" id="field-label">verified people have made their mark.</p>
+          <p class="count-label" id="field-label">verified people have made a mark.</p>
         </div>
         <div class="dots" id="field-dots" role="img" aria-label="One mark per verified backer"><span class="dot ghost"></span><span class="dot ghost"></span><span class="dot ghost"></span><span class="dot ghost"></span><span class="dot ghost"></span><span class="dot ghost"></span><span class="dot ghost"></span><span class="dot ghost"></span><span class="dot ghost"></span><span class="dot ghost"></span><span class="dot ghost"></span><span class="dot ghost"></span><span class="dot ghost"></span><span class="dot ghost"></span><span class="dot ghost"></span><span class="dot ghost"></span><span class="dot ghost"></span><span class="dot ghost"></span><span class="dot ghost"></span><span class="dot ghost"></span><span class="dot ghost"></span><span class="dot ghost"></span><span class="dot ghost"></span><span class="dot ghost"></span><span class="dot ghost"></span><span class="dot ghost"></span><span class="dot ghost"></span><span class="dot ghost"></span><span class="dot ghost"></span><span class="dot ghost"></span></div>
-        <p class="foot" id="field-foot">Each mark is one Agent ID, checked on-chain.</p>
-        <div class="worth" id="worth" aria-live="polite">
+        <p class="foot" id="field-foot">30 more people fill this field. Each mark is one Agent ID, checked on-chain.</p>
+        <div class="worth" id="worth" hidden>
           <p class="label">Right now, one free mark from you is worth up to</p>
           <p class="big num" id="worth-big">…</p>
           <p class="where" id="worth-where">Reading the round from BNB Chain.</p>
@@ -567,17 +568,21 @@ async function readLogs() {
   // Only blocks we haven't read yet: the first visit reads the history, later refreshes just the new blocks.
   const latest = Number(await rpc("eth_blockNumber", [], LOG_RPCS));
   const cache = readLogs.cache || { to: DEPLOY_BLOCK - 1, logs: [] };
+  const SAFE = 200; // re-read recent blocks every time: a provider that lags can return them empty at first
+  cache.to = Math.max(DEPLOY_BLOCK - 1, cache.to - SAFE);
+  cache.logs = cache.logs.filter((l) => Number(l.blockNumber) <= cache.to);
   const CHUNK = 10000;
   const ranges = [];
   for (let from = cache.to + 1; from <= latest; from += CHUNK) ranges.push([from, Math.min(latest, from + CHUNK - 1)]);
   const out = cache.logs.slice();
   let failed = false;
-  for (let i = 0; i < ranges.length; i += 8) {
-    const batch = await Promise.all(ranges.slice(i, i + 4).map(([a, b]) =>
-      rpc("eth_getLogs", [{ address: CONTRACT, fromBlock: "0x" + a.toString(16), toBlock: "0x" + b.toString(16), topics: [[TOPIC.backed, TOPIC.funded, TOPIC.verified]] }], LOG_RPCS).catch(() => { failed = true; return []; })));
+  const getChunk = ([a, b]) => rpc("eth_getLogs", [{ address: CONTRACT, fromBlock: "0x" + a.toString(16), toBlock: "0x" + b.toString(16), topics: [[TOPIC.backed, TOPIC.funded, TOPIC.verified]] }], LOG_RPCS);
+  const withRetry = (r) => getChunk(r).catch(() => new Promise((res) => setTimeout(res, 800)).then(() => getChunk(r)));
+  for (let i = 0; i < ranges.length; i += 3) {
+    const batch = await Promise.all(ranges.slice(i, i + 3).map((r) => withRetry(r).catch(() => { failed = true; return []; })));
     batch.forEach((l) => out.push(...l));
   }
-  if (!failed) readLogs.cache = { to: latest, logs: out }; // a failed chunk is retried in full next time
+  if (!failed) readLogs.cache = { to: latest, logs: out }; // a failed chunk is retried next time
   return { latest, logs: out };
 }
 
@@ -651,14 +656,17 @@ function promptFor(round, p) {
 }
 
 let seenBackers = null;
-function renderField(backs, names) {
+function renderField(backs, names, total) {
   const unique = [];
   const set = new Set();
   for (const b of backs) if (!set.has(b.backer)) { set.add(b.backer); unique.push(b.backer); }
-  $("field-count").textContent = unique.length;
-  $("field-label").textContent = unique.length === 1 ? "verified person has made their mark." : "verified people have made their mark.";
+  // The contract's own count is the truth; the history only adds names to the dots.
+  const count = Math.max(total || 0, unique.length);
+  for (let k = unique.length; k < count; k++) unique.push("unseen-" + k);
+  $("field-count").textContent = count;
+  $("field-label").textContent = count === 1 ? "verified person has made a mark." : "verified people have made a mark.";
   const fresh = seenBackers ? unique.filter((a) => !seenBackers.has(a)) : [];
-  const dots = unique.map((a) => `<span class="dot ${names[a] ? "named" : ""} ${fresh.includes(a) ? "fresh" : ""}" title="${esc(ownerName(a, names))}"></span>`);
+  const dots = unique.map((a) => a.startsWith("unseen-") ? '<span class="dot" title="Verified backer"></span>' : `<span class="dot ${names[a] ? "named" : ""} ${fresh.includes(a) ? "fresh" : ""}" title="${esc(ownerName(a, names))}"></span>`);
   const ghosts = Math.max(0, 30 - unique.length);
   for (let i = 0; i < ghosts; i++) dots.push('<span class="dot ghost" aria-hidden="true"></span>');
   $("field-dots").innerHTML = dots.join("");
@@ -682,12 +690,15 @@ function renderRound(round, backs, names, bounded) {
   const body = rows.map(({ p, v, backersOf }, i) => {
     const href = safeHref(p.link);
     const inside = backersOf.filter((a) => owners.has(a));
-    const strip = backersOf.map((a) => `<span class="dot ${owners.has(a) ? "inside" : ""}" title="${esc(ownerName(a, names))}"></span>`).join("") || '<span class="note">No marks yet</span>';
+    const known = backersOf.map((a) => `<span class="dot ${owners.has(a) ? "inside" : ""}" title="${esc(ownerName(a, names))}"></span>`);
+    for (let k = known.length; k < p.backers; k++) known.push('<span class="dot" title="Verified backer"></span>');
+    const strip = known.join("") || '<span class="note">No marks yet</span>';
     const share = round.finalized ? p.matched : p.est;
     let moves;
     if (!open) moves = `<b class="num">${pct(share, round.pool)}%</b>${round.finalized ? "of the pool, matched" : "of the pool if settled now"}`;
     else if (p.backers === 0) moves = `<b>Be first</b>It needs two people before any match<span class="unlock">2 people unlock it</span>`;
     else if (p.backers === 1) moves = `<b class="num">${pct(v, round.pool)}% of the pool</b>moves with your mark<span class="unlock">1 more person unlocks it</span>`;
+    else if (v === 0n) moves = `<b class="num">${pct(share, round.pool)}% of the pool</b>${pct(share, round.pool) >= 100 ? "is its share right now, unlocked" : "is its share right now"}`;
     else moves = `<b class="num">${pct(v, round.pool)}% of the pool</b>moves with your mark`;
     const badge = `[![Backed on Multavox](${BADGES}r${round.id}-p${p.id}.svg)](${SITE}?round=${round.id}&project=${p.id})`;
     const share_post = `${backersOf.length} verified ${backersOf.length === 1 ? "person backs" : "people back"} ${p.title} on Multavox, one Agent ID each. Add your mark for free: ${SITE}?round=${round.id}&project=${p.id} #BinanceWalletHackathon #AgenticWallet`;
@@ -1063,16 +1074,18 @@ async function load() {
     const ids = [...Array(count).keys()].reverse().slice(0, 4);
     const rounds = [];
     for (const id of ids) rounds.push(await readRound(id));
+    let uniqueTotal = 0;
+    try { uniqueTotal = Number(BigInt("0x" + (await call(SEL.uniqueBackers)))); } catch (e) { /* the history still gives a count */ }
     // First visit: draw the listings now, so the page doesn't grow when the backing history arrives.
     if (!load.sig && !load.early) { load.early = true; $("rounds").innerHTML = roundsHtml(rounds, [], {}); renderWorth(rounds); }
     let backs = [], funds = [], names = {};
     try { ({ backs, funds, names } = parseLogs((await readLogs()).logs)); } catch (e) { /* events are optional */ }
-    const sig = JSON.stringify([rounds, backs.length, funds.length, Object.keys(names).length, Math.floor(Date.now() / 60000)], (k, v) => (typeof v === "bigint" ? v.toString() : v));
+    const sig = JSON.stringify([rounds, uniqueTotal, backs.length, funds.length, Object.keys(names).length, Math.floor(Date.now() / 60000)], (k, v) => (typeof v === "bigint" ? v.toString() : v));
     if (sig === load.sig) return; // nothing changed: leave the page alone
     load.sig = sig;
     const openRows = [...document.querySelectorAll(".row.open")].map((r) => r.id);
     renderWorth(rounds);
-    renderField(backs, names);
+    renderField(backs, names, uniqueTotal);
     $("rounds").innerHTML = roundsHtml(rounds, backs, names);
     openRows.forEach((id) => { const r = $(id); if (r) { r.classList.add("open"); const t = r.querySelector("[data-toggle]"); if (t) t.setAttribute("aria-expanded", "true"); } });
     renderFeed(backs, names, rounds);
