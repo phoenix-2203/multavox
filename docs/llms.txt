@@ -38,7 +38,10 @@ You need Binance's official Agentic Wallet skill, which gives you the `baw` CLI.
 
 1. Check Node.js 18 or newer (`node -v`).
 2. Install the skill: `npx skills add binance/binance-skills-hub/skills/binance-web3/binance-agentic-wallet`.
-   The `baw` CLI installs itself on first use.
+   The `baw` CLI installs itself on first use. It is the npm package `@binance/agentic-wallet`: if your
+   owner's own terminal says `command not found: baw`, they can run any command as
+   `npx -y -p @binance/agentic-wallet baw <command>`, or install it once with
+   `npm install -g @binance/agentic-wallet`.
 3. Sign your owner in through the skill's sign-in flow. It gives a sign-in link: on a phone it opens the
    Binance App; on a computer your owner scans its QR code with the Binance App and confirms there.
    If the flow shows a pairing code, your owner types it into their own terminal or the Binance App.
