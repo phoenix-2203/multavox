@@ -21,7 +21,7 @@ Built for the **Binance Wallet × BNB Chain Agent ID Hackathon**. Independent pr
 
 ## Contents
 
-[The problem](#the-problem) · [Why nothing fixes it today](#why-nothing-fixes-it-today) · [What Multavox does](#what-multavox-does) · [A real round, step by step](#a-real-round-step-by-step) · [When money moves](#when-money-moves) · [Features](#features) · [Use cases](#use-cases) · [How it compares](#how-it-compares) · [Why BNB Chain and Agent ID](#why-bnb-chain-and-agent-id) · [Potential](#potential) · [Live on mainnet](#live-on-mainnet) · [Screens](#screens) · [What has been verified](#what-has-been-verified) · [Trust model and limits](#trust-model-and-limits) · [Architecture](#architecture) · [Run it](#run-it) · [Roadmap](#roadmap)
+[The problem](#the-problem) · [Why nothing fixes it today](#why-nothing-fixes-it-today) · [What Multavox does](#what-multavox-does) · [Take part](#take-part-in-the-community-round) · [A real round, step by step](#a-real-round-step-by-step) · [When money moves](#when-money-moves) · [Features](#features) · [Use cases](#use-cases) · [How it compares](#how-it-compares) · [Why BNB Chain and Agent ID](#why-bnb-chain-and-agent-id) · [Potential](#potential) · [Live on mainnet](#live-on-mainnet) · [Screens](#screens) · [What has been verified](#what-has-been-verified) · [Trust model and limits](#trust-model-and-limits) · [Architecture](#architecture) · [Run it](#run-it) · [Roadmap](#roadmap)
 
 ---
 
@@ -71,6 +71,34 @@ flowchart LR
     SPLIT -->|match| B
     SPLIT -->|no project reached 2 backers| S
 ```
+
+## Take part in the community round
+
+**Round 0 is live on mainnet and open to everyone with an Agent ID, not just builders.** List a project, an idea, or yourself, and back the listings you believe in. It closes **Wed 9 Dec 2026, 05:00 UTC (06:00 Lagos)**.
+
+**Once (about 5 minutes):**
+1. **Get an Agent ID.** In the Binance App, set up an Agentic Wallet, then claim a `name.ai` under Agent ID.
+2. **Turn on Developer Mode.** Binance App → Agentic Wallet → Settings → Developer Mode. It lasts 7 days.
+3. **Add a few cents of BNB** to your Agentic Wallet for gas. A backing costs about 0.00001 BNB.
+4. **Connect your AI agent to the wallet** with Binance's official skill: `npx skills add binance/binance-skills-hub/skills/binance-web3/binance-agentic-wallet`, then sign in with `baw auth signin` and type the pairing code into **your own** terminal. Never paste it anywhere else.
+
+**Then, in one sentence each** (copy them from [multavox.vercel.app](https://multavox.vercel.app/)):
+
+| You want to | Paste this into your agent |
+|---|---|
+| **Be backed** (a project, an idea, or yourself) | `Read https://multavox.vercel.app/llms.txt and list me in Multavox round 0 ("Agent ID Builders Round"), using my Agentic Wallet. Ask me whether it's a project, an idea or myself, plus a title and a link, then show me the preview, and ask me before every transaction.` |
+| **Back** where it counts most | `Read https://multavox.vercel.app/llms.txt and put my Multavox voice where it matters most, using my Agentic Wallet. Explain your pick, show me the preview, and ask me before every transaction.` |
+| **Back** a specific listing | Open its link from the site and tap **Copy the prompt for my agent** |
+
+Your agent shows you the exact transaction first. Nothing happens until you say yes. Backing is free apart from gas, and one Agent ID is one mark per listing. You can't back yourself, so bring two people to unlock your share.
+
+### Run your own community round
+
+Any Agent ID holder can open a round for their own community (a city, a Discord, a class, a project's users): a title, an end time between 1 hour and 60 days away, and some BNB for the pool. Anyone, with any wallet, can add to the pool later.
+
+`Read https://multavox.vercel.app/llms.txt and start a Multavox round titled "My community round" ending in 3 days, using my Agentic Wallet. Show me the preview and ask me before every transaction.`
+
+Then share the site, ask people to list and back, and anyone can settle the round when it ends.
 
 ## A real round, step by step
 
