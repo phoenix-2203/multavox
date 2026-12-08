@@ -168,6 +168,11 @@ Money can only leave the contract to a builder's match or back to a sponsor who 
 - **Shareable project link.** Opens as a spotlight with your backer count and what one more mark is worth.
 - **Copy post / copy link** from your project's row, ready for X.
 
+**Settle and collect**
+- **Settle from any wallet.** When a round ends, the site shows a "Settle" panel: one click with a browser wallet (it moves no money), or a Binance AI Pro message, or an agent prompt.
+- **Collect your share.** After settling, each winner sees their amount, whether it's waiting or collected, and a ready Binance AI Pro message or terminal command for `withdraw`. Only the wallet that listed can collect, and the BNB lands there.
+- **Refunds.** If no listing reached two backers, sponsors get "reclaim, then collect" messages instead.
+
 **Trust**
 - **Integrity check.** Runs Vitalik Buterin's pairwise-bounded formula on the public backings and shows it next to the live share, and flags project owners who back each other.
 - **Latest marks.** Every backing, live from the chain, with verified names.

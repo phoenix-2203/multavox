@@ -133,6 +133,12 @@
   .start-form .btn { justify-self: start; }
   .out-label { margin: 6px 0 0; font-size: 13px; color: var(--muted); }
   .nudge { margin: -4px 0 22px; padding: 10px 14px; border-left: 2px solid var(--violet); color: var(--ink); font-size: 15px; max-width: 62ch; }
+  .payout { border: 1px solid var(--violet); border-radius: var(--radius-l); background: var(--violet-soft); padding: 18px 20px; margin: 0 0 16px; display: grid; gap: 10px; }
+  .payout h4 { margin: 0; font-size: 17px; font-weight: 600; letter-spacing: -0.02em; }
+  .payout .note { margin: 0; }
+  .payout-act { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .payout-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  .payout-list li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); }
   .quiet-rounds { margin: 14px 0 0; font-size: 14px; color: var(--muted); }
   .tabs { display: inline-flex; padding: 3px; gap: 3px; border: 1px solid var(--line-strong); border-radius: 9px; background: var(--code); margin-bottom: 16px; }
   .tabs button { font: 500 14px/1 var(--font); color: var(--muted); background: transparent; border: 0; border-radius: 6px; padding: 9px 14px; cursor: pointer; }
@@ -754,7 +760,53 @@ function renderRound(round, backs, names, bounded) {
       <span><b class="num">${round.backings}</b> backings</span>
       <span>Round ${round.id}</span>
     </div>
+    ${open ? "" : payoutPanel(round, names)}
     <div class="ledger">${body || `<div class="empty">Nothing listed yet. Be the first: list a project, an idea or yourself with the prompt below.</div>`}</div>
+  </div>`;
+}
+
+/* ------------------------------------------------------------------ settle and collect */
+const SEL_W = { finalize: "0x05261aea", withdraw: "0x3ccfd60b", refundPool: "0x0e8a01bc", claimable: "0x402914f5", funded: "0xd923058f" };
+let payoutInfo = {}; // round id -> { claim: {addr: wei}, funded: {addr: wei} }
+const baw = (from, data) => `npx -y -p @binance/agentic-wallet baw contract-call preview --binanceChainId 56 --from ${from} --to ${CONTRACT} --value 0 --inputData ${data} --json`;
+function payoutPanel(round, names) {
+  const info = payoutInfo[round.id] || {};
+  const fin = abiEncode(SEL_W.finalize, ["uint"], [round.id]);
+  if (!round.finalized) {
+    return `<div class="payout">
+      <h4>This round has ended. Settle it to lock in each listing's share.</h4>
+      <p class="note">Anyone can settle, with any wallet. It moves no money: it records the shares, then each winner collects their own.</p>
+      <div class="payout-act">
+        <button class="btn small" type="button" data-settle="${round.id}">Settle with a browser wallet</button>
+        <button class="btn ghost small" type="button" data-aipro="${esc(aiProMessage(`settles Multavox round ${round.id} ("${round.title}"), which has ended. It records each listing's share; it moves no money.`, fin))}">Via Binance AI Pro</button>
+        <button class="btn ghost small" type="button" data-prompt="${esc(`Read ${GUIDE} and settle Multavox round ${round.id} ("${round.title}") using my Agentic Wallet. ${ASK[0].toUpperCase() + ASK.slice(1)}`)}">For my agent</button>
+      </div>
+      <p class="console-status" id="settle-status-${round.id}" role="status" aria-live="polite"></p>
+    </div>`;
+  }
+  const winners = round.projects.filter((p) => p.matched > 0n);
+  if (!winners.length) {
+    const ref = abiEncode(SEL_W.refundPool, ["uint"], [round.id]);
+    return `<div class="payout">
+      <h4>Settled. No listing reached two backers, so sponsors can take their BNB back.</h4>
+      <p class="note">From the wallet that funded the pool: first reclaim, then collect.</p>
+      <div class="payout-act">
+        <button class="btn ghost small" type="button" data-aipro="${esc(aiProMessage(`reclaims what my wallet put into the matching pool of Multavox round ${round.id}, because no listing reached two backers. Afterwards I'll collect it with a second message.`, ref))}">1. Reclaim via Binance AI Pro</button>
+        <button class="btn ghost small" type="button" data-aipro="${esc(aiProMessage("collects everything Multavox owes this wallet (payouts and refunds) and sends it here.", SEL_W.withdraw))}">2. Collect via Binance AI Pro</button>
+      </div>
+    </div>`;
+  }
+  const rows = winners.map((p) => {
+    const waiting = info.claim ? info.claim[p.owner] : undefined;
+    const status = waiting === undefined ? "Checking…" : waiting > 0n ? `Waiting to be collected: ${bnb(waiting, 6)} BNB` : "Collected";
+    const acts = waiting === 0n ? "" : `<button class="btn ghost small" type="button" data-aipro="${esc(aiProMessage(`collects my Multavox payout (${bnb(p.matched, 6)} BNB for "${p.title}" in round ${round.id}) and sends it to this wallet. It sends everything Multavox owes this wallet.`, SEL_W.withdraw))}">Collect via Binance AI Pro</button>
+        <button class="btn ghost small" type="button" data-text="${esc(baw(p.owner, SEL_W.withdraw))}">Copy terminal command</button>`;
+    return `<li><div><b>${esc(p.title)}</b> <span class="note">by ${esc(ownerName(p.owner, names))}</span><br /><span class="num">${bnb(p.matched, 6)} BNB</span> <span class="note">(${pct(p.matched, round.pool)}% of the pool)</span><br /><span class="note">${status}</span></div><div class="payout-act">${acts}</div></li>`;
+  }).join("");
+  return `<div class="payout">
+    <h4>Settled. Winners, collect your share.</h4>
+    <p class="note">Only the wallet that listed can collect. Copy your message into Binance AI Pro, or run the command in your own terminal, check the preview, then say yes. The BNB lands in that wallet.</p>
+    <ul class="payout-list">${rows}</ul>
   </div>`;
 }
 
@@ -1072,6 +1124,34 @@ $("ap-title").addEventListener("input", updateAiProList);
 $("ap-link").addEventListener("input", updateAiProList);
 $("ap-copy").addEventListener("click", () => { if ($("ap-copy").disabled || !$("ap-out").textContent) return; copy($("ap-out").textContent, "Copied. Paste it into Binance AI Pro and check the preview."); });
 
+async function settleRound(id) {
+  const st = $("settle-status-" + id);
+  const say = (t, k) => { if (st) { st.className = "console-status" + (k ? " " + k : ""); st.innerHTML = t; } };
+  const eth = walletProvider();
+  if (!eth) return say("No browser wallet found. Use Binance AI Pro or your agent instead.", "bad");
+  try {
+    say("Waiting for your wallet…");
+    const [from] = await eth.request({ method: "eth_requestAccounts" });
+    if ((await eth.request({ method: "eth_chainId" })) !== BSC) await eth.request({ method: "wallet_switchEthereumChain", params: [{ chainId: BSC }] });
+    if ((await eth.request({ method: "eth_chainId" })) !== BSC) throw new Error("Your wallet is not on BNB Chain. Nothing was sent.");
+    say("Confirm in your wallet: settle round " + id + ". It moves no money.");
+    const hash = await eth.request({ method: "eth_sendTransaction", params: [{ from, to: CONTRACT, value: "0x0", data: abiEncode(SEL_W.finalize, ["uint"], [id]) }] });
+    const link = `<a href="https://bscscan.com/tx/${esc(hash)}" target="_blank" rel="noopener">${esc(hash.slice(0, 10))}…</a>`;
+    say(`Sent ${link}. Waiting for BNB Chain…`);
+    for (let i = 0; i < 60; i++) {
+      await new Promise((r) => setTimeout(r, 3000));
+      const rc = await rpc("eth_getTransactionReceipt", [hash]).catch(() => null);
+      if (!rc) continue;
+      if (rc.status === "0x1") { say(`Settled, ${link}. Winners can collect now.`, "ok"); load.sig = null; load(); }
+      else say(`It failed on-chain, ${link}. Maybe someone settled it first; refresh the page.`, "bad");
+      return;
+    }
+  } catch (e) {
+    say(e && (e.code === 4001 || /reject|denied|cancel/i.test(e.message || "")) ? "You cancelled. Nothing was sent." : esc((e && (e.shortMessage || e.message)) || "Something went wrong. Nothing was sent."), "bad");
+  }
+}
+document.addEventListener("click", (e) => { const b = e.target.closest("[data-settle]"); if (b) settleRound(Number(b.dataset.settle)); });
+
 $("fund-round").addEventListener("change", updateFund);
 $("fund-amt").addEventListener("input", updateFund);
 $("fund-go").addEventListener("click", fundPool);
@@ -1090,9 +1170,17 @@ async function load() {
     // First visit: draw the listings and the count now, so nothing grows when the backing history arrives.
     if (!load.sig && !load.early) { load.early = true; $("rounds").innerHTML = roundsHtml(rounds, [], {}); renderWorth(rounds); renderField([], {}, uniqueTotal); }
     let backs = [], funds = [], names = {};
+    for (const r of rounds) {
+      if (!r.finalized) continue;
+      const claim = {};
+      for (const p of r.projects) if (p.matched > 0n && claim[p.owner] === undefined) {
+        try { claim[p.owner] = BigInt("0x" + (await call(SEL_W.claimable + w(p.owner)))); } catch (e) { /* shown as checking */ }
+      }
+      payoutInfo[r.id] = { claim };
+    }
     let historyFailed = false;
     try { ({ backs, funds, names } = parseLogs((await readLogs()).logs)); } catch (e) { historyFailed = true; /* events are optional */ }
-    const sig = JSON.stringify([rounds, uniqueTotal, backs.length, funds.length, Object.keys(names).length, Math.floor(Date.now() / 60000)], (k, v) => (typeof v === "bigint" ? v.toString() : v));
+    const sig = JSON.stringify([rounds, payoutInfo, uniqueTotal, backs.length, funds.length, Object.keys(names).length, Math.floor(Date.now() / 60000)], (k, v) => (typeof v === "bigint" ? v.toString() : v));
     if (sig === load.sig) return; // nothing changed: leave the page alone
     load.sig = sig;
     const openRows = [...document.querySelectorAll(".row.open")].map((r) => r.id);
