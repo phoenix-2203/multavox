@@ -496,7 +496,8 @@ const BADGES = "https://phoenix-2203.github.io/multavox/badges/"; // rebuilt eve
 const GUIDE = SITE + "llms.txt";
 const ASK = "show me the preview, and ask me before every transaction.";
 const REPO_SLUG = "phoenix-2203/multavox";
-const RPCS = ["https://bsc-rpc.publicnode.com", "https://bsc-dataseed.bnbchain.org"];
+// Several independent providers: some networks block one or another, so the page tries the next.
+const RPCS = ["https://bsc-rpc.publicnode.com", "https://bsc-mainnet.public.blastapi.io", "https://bsc.blockrazor.xyz", "https://bsc-dataseed1.defibit.io", "https://bsc-dataseed1.ninicoin.io", "https://bsc-dataseed.bnbchain.org"];
 const LOG_RPCS = ["https://bsc-rpc.publicnode.com"];
 const VOICE = 10n ** 15n; // matches the contract
 const PAIR_M = 2; // pairwise bound, in units of VOICE
@@ -540,13 +541,17 @@ const safeHref = (l) => (/^https?:\/\//i.test(l) ? l : /^(x\.com|github\.com|t\.
 
 async function rpc(method, params, list = RPCS) {
   let last;
-  for (const url of list) {
+  // Try the provider that worked last time first; give each one 6 seconds.
+  const order = list === RPCS && rpc.good && list.includes(rpc.good) ? [rpc.good, ...list.filter((u) => u !== rpc.good)] : list;
+  for (const url of order) {
+    const ctl = typeof AbortController !== "undefined" ? new AbortController() : null;
+    const timer = ctl ? setTimeout(() => ctl.abort(), 6000) : null;
     try {
-      const r = await fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }) });
+      const r = await fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }), signal: ctl ? ctl.signal : undefined });
       const j = await r.json();
-      if (j.result !== undefined) return j.result;
+      if (j.result !== undefined) { if (list === RPCS) rpc.good = url; return j.result; }
       last = new Error(j.error && j.error.message);
-    } catch (e) { last = e; }
+    } catch (e) { last = e; } finally { if (timer) clearTimeout(timer); }
   }
   throw last || new Error("BNB Chain didn't respond");
 }
@@ -1079,10 +1084,11 @@ async function load() {
     for (const id of ids) rounds.push(await readRound(id));
     let uniqueTotal = 0;
     try { uniqueTotal = Number(BigInt("0x" + (await call(SEL.uniqueBackers)))); } catch (e) { /* the history still gives a count */ }
-    // First visit: draw the listings now, so the page doesn't grow when the backing history arrives.
-    if (!load.sig && !load.early) { load.early = true; $("rounds").innerHTML = roundsHtml(rounds, [], {}); renderWorth(rounds); }
+    // First visit: draw the listings and the count now, so nothing grows when the backing history arrives.
+    if (!load.sig && !load.early) { load.early = true; $("rounds").innerHTML = roundsHtml(rounds, [], {}); renderWorth(rounds); renderField([], {}, uniqueTotal); }
     let backs = [], funds = [], names = {};
-    try { ({ backs, funds, names } = parseLogs((await readLogs()).logs)); } catch (e) { /* events are optional */ }
+    let historyFailed = false;
+    try { ({ backs, funds, names } = parseLogs((await readLogs()).logs)); } catch (e) { historyFailed = true; /* events are optional */ }
     const sig = JSON.stringify([rounds, uniqueTotal, backs.length, funds.length, Object.keys(names).length, Math.floor(Date.now() / 60000)], (k, v) => (typeof v === "bigint" ? v.toString() : v));
     if (sig === load.sig) return; // nothing changed: leave the page alone
     load.sig = sig;
@@ -1092,6 +1098,7 @@ async function load() {
     $("rounds").innerHTML = roundsHtml(rounds, backs, names);
     openRows.forEach((id) => { const r = $(id); if (r) { r.classList.add("open"); const t = r.querySelector("[data-toggle]"); if (t) t.setAttribute("aria-expanded", "true"); } });
     renderFeed(backs, names, rounds);
+    if (historyFailed && !backs.length) $("feed").innerHTML = '<li><span class="note">This network couldn\'t load the backing history. Counts above come straight from the contract and are correct.</span></li>';
     renderIntegrity(rounds, backs, names);
     renderSponsors(funds, names, rounds);
     renderFundConsole(rounds);
