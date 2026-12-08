@@ -86,6 +86,15 @@
   .btn.ghost:hover { background: var(--violet-soft); border-color: var(--violet); }
   .btn.small { padding: 8px 14px; font-size: 14px; }
   .setup-note { font-size: 14px; color: var(--muted); margin: 14px 0 0; }
+  .hero-prompt { margin: 28px 0 0; max-width: 52ch; }
+  .hero-prompt figcaption { font-size: 14px; color: var(--muted); margin: 0 0 8px; }
+  .hero-prompt pre.code { margin: 0; min-height: calc(4 * 1.5em + 22px); line-height: 1.5; }
+  .small-print { font-size: 15px; }
+  .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 18px 28px; margin: 0 0 28px; }
+  .facts div { margin: 0; }
+  .facts dt { font-size: 13px; color: var(--muted); margin: 0 0 4px; }
+  .facts dd { margin: 0; color: var(--ink); font-size: 14px; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; }
 
   /* ink field */
   .field { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-l); padding: 28px; display: flex; flex-direction: column; }
@@ -225,10 +234,14 @@
         <h1 id="hero-title">One person,<br />one mark.</h1>
         <p class="lead">Back BNB Chain projects for free with your Agent ID. When the round ends, the matching pool goes to the projects the most different people backed. Extra wallets can't make extra marks, so your single free mark moves real money.</p>
         <p class="actions">
-          <button class="btn" id="worth-btn" type="button" disabled>Copy the prompt for my agent</button>
+          <button class="btn" id="worth-btn" type="button" data-copy="hero-prompt">Copy the prompt for my agent</button>
           <a class="btn ghost" href="#setup">Get set up</a>
         </p>
         <p class="setup-note">First time? Turn on Developer Mode once in the Binance App. It lasts 7 days.</p>
+        <figure class="hero-prompt">
+          <figcaption id="hero-prompt-label">What your agent gets</figcaption>
+          <pre class="code" id="hero-prompt">Read https://phoenix-2203.github.io/multavox/llms.txt and put my Multavox voice where it matters most, using my Agentic Wallet. Explain your pick, show me the preview, and ask me before every transaction.</pre>
+        </figure>
       </div>
       <div class="hero-side">
       <section class="spotlight" id="spotlight" aria-live="polite">
@@ -275,6 +288,7 @@
     <section class="block" id="setup" aria-labelledby="setup-title">
       <h2 id="setup-title">Get set up once, then back in one sentence</h2>
       <p class="intro">Agent IDs live in Binance Agentic Wallets, which your AI agent operates. There's no wallet to connect here: your agent does the backing, and you approve every transaction.</p>
+      <p class="intro small-print">No Agent ID yet? You claim one in the Binance App: set up an Agentic Wallet, then pick a name.ai under Agent ID. Follow the in-app screens; Multavox doesn't issue IDs.</p>
       <div class="steps">
         <div class="step">
           <div class="n" aria-hidden="true">1</div>
@@ -283,14 +297,15 @@
         </div>
         <div class="step">
           <div class="n" aria-hidden="true">2</div>
-          <h3>Give your agent the skill</h3>
+          <h3>Nothing to install</h3>
+          <p>Your agent reads <a href="llms.txt">our agent guide</a> from the link in each prompt. Agents that use skills can install it instead:</p>
           <pre class="code" id="install-cmd">npx skills add phoenix-2203/multavox</pre>
           <button class="btn ghost small" type="button" data-copy="install-cmd">Copy command</button>
         </div>
         <div class="step">
           <div class="n" aria-hidden="true">3</div>
           <h3>Ask your agent</h3>
-          <pre class="code" id="concierge-prompt">Use the multavox skill to put my voice where it matters most. Explain your pick and show me the preview first.</pre>
+          <pre class="code" id="concierge-prompt">Read https://phoenix-2203.github.io/multavox/llms.txt and put my Multavox voice where it matters most, using my Agentic Wallet. Explain your pick, show me the preview, and ask me before every transaction.</pre>
           <button class="btn ghost small" type="button" data-copy="concierge-prompt">Copy prompt</button>
         </div>
       </div>
@@ -319,7 +334,7 @@
         <div class="panel">
           <h3>Start a round</h3>
           <p class="sub">Pick a title and an end time, optionally seed the pool. Projects can list as soon as it's live.</p>
-          <pre class="code" id="start-prompt">Use the multavox skill to create a round titled "My community round" ending in 3 days. Show me the preview first.</pre>
+          <pre class="code" id="start-prompt">Read https://phoenix-2203.github.io/multavox/llms.txt and start a Multavox round titled "My community round" ending in 3 days, using my Agentic Wallet. Show me the preview and ask me before every transaction.</pre>
           <button class="btn ghost small" type="button" data-copy="start-prompt">Copy prompt</button>
         </div>
       </div>
@@ -327,6 +342,13 @@
   </main>
 
   <footer>
+    <dl class="facts">
+      <div><dt>Contract</dt><dd><a id="src-link2" href="#" class="mono">0x3558…CB4e</a>, verified</dd></div>
+      <div><dt>Agent ID registry</dt><dd><a class="mono" href="https://bscscan.com/address/0x60b9262456de011f7d15a54cdd8c48baaa8b022f">0x60b9…022f</a></dd></div>
+      <div><dt>Network</dt><dd>BNB Smart Chain, chain 56</dd></div>
+      <div><dt>For agents</dt><dd><a href="llms.txt">llms.txt</a>, <a href="agent.json">agent.json</a>, <a href="https://github.com/phoenix-2203/multavox/tree/main/skills/multavox">skill</a></dd></div>
+      <div><dt>Owner powers</dt><dd>None. No admin, no fees, no pause.</dd></div>
+    </dl>
     <p>Multavox is open source and has no owner, admin or fees. Backings go straight to projects; only matching pools are held until a round is settled. Backing is support, not an investment: you get no tokens, shares or returns, and any BNB you send can't be refunded.</p>
     <p><a id="src-link" href="#">Verified contract on BscScan</a> · <a href="https://github.com/phoenix-2203/multavox">Source on GitHub</a>. Independent project for the Binance Wallet × BNB Chain Agent ID Hackathon; not affiliated with Binance.</p>
   </footer>
@@ -338,6 +360,8 @@
 let CONTRACT = "0x35586606b9D2Ba984f3A99fcc3cbF744FCA7CB4e";
 let DEPLOY_BLOCK = 138119917;
 const SITE = "https://phoenix-2203.github.io/multavox/";
+const GUIDE = SITE + "llms.txt";
+const ASK = "show me the preview, and ask me before every transaction.";
 const REPO_SLUG = "phoenix-2203/multavox";
 const RPCS = ["https://bsc-rpc.publicnode.com", "https://bsc-dataseed.bnbchain.org"];
 const LOG_RPCS = ["https://bsc-rpc.publicnode.com"];
@@ -489,7 +513,7 @@ function timeLeft(t) {
   return (d ? d + "d " : "") + h + "h " + m + "m left";
 }
 function promptFor(round, p) {
-  return `Use the multavox skill to back project ${p.id} ("${p.title}") in Multavox round ${round.id} for free. Show me the preview first.`;
+  return `Read ${GUIDE} and back project ${p.id} ("${p.title}") in Multavox round ${round.id} for free, using my Agentic Wallet. Confirm it's the right project, ${ASK}`;
 }
 
 let seenBackers = null;
@@ -575,8 +599,13 @@ function renderRound(round, backs, names, bounded) {
       <span><b class="num">${round.backings}</b> backings</span>
       <span>Round ${round.id}</span>
     </div>
-    <div class="ledger">${body || `<div class="empty">No projects yet. Ask your agent: "Use the multavox skill to list my project in round ${round.id}."</div>`}</div>
+    <div class="ledger">${body || `<div class="empty">No projects yet. Be the first: use “Copy the prompt for my agent” at the top to list yours.</div>`}</div>
   </div>`;
+}
+
+function setHeroPrompt(text) {
+  const el = $("hero-prompt");
+  if (el.textContent !== text) el.textContent = text;
 }
 
 function renderWorth(rounds) {
@@ -589,11 +618,17 @@ function renderWorth(rounds) {
       if (!best || v > best.v || (v === best.v && p.backers === 1)) best = s;
     }
   }
-  const btn = $("worth-btn");
+  const open = rounds.filter((r) => !r.finalized && Date.now() / 1000 < r.endsAt);
   if (!best) {
     $("worth-big").textContent = "Your first mark";
-    $("worth-where").textContent = rounds.length ? "No projects are listed yet. The first two people to back a project unlock its match." : "No round is open yet.";
-    btn.disabled = true;
+    if (open.length) {
+      const r = open[0];
+      $("worth-where").textContent = "No projects are listed yet. List yours, then the first two people to back it unlock its match.";
+      setHeroPrompt(`Read ${GUIDE} and list my project in Multavox round ${r.id} ("${r.title}"), using my Agentic Wallet. Ask me for the title and link, ${ASK}`);
+    } else {
+      $("worth-where").textContent = "No round is open right now. Anyone can start one.";
+      setHeroPrompt(`Read ${GUIDE} and start a Multavox round titled "My community round" ending in 3 days, using my Agentic Wallet. ${ASK[0].toUpperCase() + ASK.slice(1)}`);
+    }
     return;
   }
   if (best.v === 0n) {
@@ -603,8 +638,7 @@ function renderWorth(rounds) {
     $("worth-big").textContent = `${best.share}% of the pool`;
     $("worth-where").innerHTML = `That's ${bnb(best.v)} BNB moving to <b>${esc(best.p.title)}</b>${best.p.backers === 1 ? ", and your mark unlocks its match" : ""}.`;
   }
-  btn.disabled = false;
-  btn.dataset.prompt = "Use the multavox skill to put my voice where it matters most. Explain your pick and show me the preview first.";
+  setHeroPrompt(`Read ${GUIDE} and put my Multavox voice where it matters most, using my Agentic Wallet. Explain your pick, ${ASK}`);
 }
 
 function renderFeed(backs, names, rounds) {
@@ -648,7 +682,7 @@ function renderSponsors(funds, names, rounds) {
     : '<li><span class="note">No sponsors yet.</span></li>';
   const open = rounds.find((r) => !r.finalized && Date.now() / 1000 < r.endsAt);
   const id = open ? open.id : 0;
-  $("sponsor-btn").dataset.prompt = `Use the multavox skill to add 0.001 BNB to the matching pool of Multavox round ${id}. Show me the preview first.`;
+  $("sponsor-btn").dataset.prompt = `Read ${GUIDE} and add 0.001 BNB to the matching pool of Multavox round ${id}, using my Agentic Wallet. ${ASK[0].toUpperCase() + ASK.slice(1)}`;
   $("bscscan-write").href = `https://bscscan.com/address/${CONTRACT}#writeContract`;
 }
 
@@ -668,7 +702,8 @@ function renderSpotlight(rounds, backs, names) {
 
 /* ------------------------------------------------------------------ load */
 async function load() {
-  $("src-link").href = `https://bscscan.com/address/${CONTRACT}#code`;
+  $("src-link").href = $("src-link2").href = `https://bscscan.com/address/${CONTRACT}#code`;
+  $("src-link2").textContent = short(CONTRACT);
   try {
     const count = Number(BigInt("0x" + (await call(SEL.roundCount))));
     const ids = [...Array(count).keys()].reverse().slice(0, 4);
