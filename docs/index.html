@@ -41,6 +41,7 @@
   }
   * { box-sizing: border-box; }
   html { -webkit-text-size-adjust: 100%; }
+  html.wf body { visibility: hidden; }
   body { margin: 0; background: var(--page); color: var(--ink); font: 400 16px/1.55 var(--font); font-optical-sizing: auto; }
   a { color: var(--violet-deep); text-underline-offset: 3px; }
   button { font: inherit; cursor: pointer; }
@@ -72,7 +73,7 @@
 
   /* hero */
   .hero { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; padding: 40px 0 64px; align-items: start; }
-  .hero h1 { font-size: clamp(48px, 7.4vw, 92px); line-height: 0.95; letter-spacing: -0.03em; font-weight: 800; margin: 0 0 24px; font-variation-settings: "opsz" 96; max-width: 9ch; }
+  .hero h1 { font-size: clamp(48px, 7.4vw, 92px); line-height: 0.95; letter-spacing: -0.03em; font-weight: 800; margin: 0 0 24px; font-variation-settings: "opsz" 96; }
   .actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 0; }
   .hero .lead { font-size: 19px; color: var(--muted); max-width: 46ch; margin: 0 0 28px; }
   .worth { border-top: 1px solid var(--line); margin-top: 22px; padding-top: 20px; min-height: 150px; }
@@ -188,6 +189,20 @@
   }
   @media (prefers-reduced-motion: reduce) { .dot.fresh { animation: none; } .toast { transition: none; } }
 </style>
+<script>
+  // Show the page once the real font is in, so text never re-wraps in front of the reader.
+  // Runs after the @font-face rules above. The font is preloaded, so this is usually instant;
+  // the page never waits more than 1.5 s.
+  (function () {
+    var de = document.documentElement;
+    if (!(document.fonts && document.fonts.load)) return;
+    de.classList.add("wf");
+    var shown = false;
+    var show = function () { if (shown) return; shown = true; requestAnimationFrame(function () { de.classList.remove("wf"); }); };
+    Promise.all([document.fonts.load('400 16px "Bricolage Grotesque"', "a"), document.fonts.load('800 16px "Bricolage Grotesque"', "a")]).then(show, show);
+    setTimeout(show, 1500);
+  })();
+</script>
 </head>
 <body>
 <div class="wrap">
@@ -207,7 +222,7 @@
   <main>
     <section class="hero" aria-labelledby="hero-title">
       <div class="hero-copy">
-        <h1 id="hero-title">One person, one mark.</h1>
+        <h1 id="hero-title">One person,<br />one mark.</h1>
         <p class="lead">Back BNB Chain projects for free with your Agent ID. When the round ends, the matching pool goes to the projects the most different people backed. Extra wallets can't make extra marks, so your single free mark moves real money.</p>
         <p class="actions">
           <button class="btn" id="worth-btn" type="button" disabled>Copy the prompt for my agent</button>
