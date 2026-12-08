@@ -74,7 +74,7 @@ flowchart LR
 
 ## Take part in the community round
 
-**Round 0 is live on mainnet and open to everyone with an Agent ID, not just builders.** List a project, an idea, or yourself, and back the listings you believe in. It closes **Wed 9 Dec 2026, 05:00 UTC (06:00 Lagos)**.
+**Round 1, "Back Something Real", is live on mainnet with a 0.023 BNB matching pool, and open to everyone with an Agent ID, not just builders.** List a project, an idea, or yourself, and back the listings you believe in. It closes **Wed 9 Dec 2026, 03:00 UTC (04:00 Lagos)**.
 
 **Once (about 5 minutes):**
 1. **Get an Agent ID.** In the Binance App, set up an Agentic Wallet, then claim a `name.ai` under Agent ID.
@@ -86,7 +86,7 @@ flowchart LR
 
 | You want to | Paste this into your agent |
 |---|---|
-| **Be backed** (a project, an idea, or yourself) | `Read https://multavox.vercel.app/llms.txt and list me in Multavox round 0 ("Agent ID Builders Round"), using my Agentic Wallet. Ask me whether it's a project, an idea or myself, plus a title and a link, then show me the preview, and ask me before every transaction.` |
+| **Be backed** (a project, an idea, or yourself) | `Read https://multavox.vercel.app/llms.txt and list me in Multavox round 1 ("Back Something Real"), using my Agentic Wallet. Ask me whether it's a project, an idea or myself, plus a title and a link, then show me the preview, and ask me before every transaction.` |
 | **Back** where it counts most | `Read https://multavox.vercel.app/llms.txt and put my Multavox voice where it matters most, using my Agentic Wallet. Explain your pick, show me the preview, and ask me before every transaction.` |
 | **Back** a specific listing | Open its link from the site and tap **Copy the prompt for my agent** |
 
@@ -227,7 +227,8 @@ Everything below can be checked on BscScan.
 | Deployment (block 138,119,917) | [`0x090c08…5fcb`](https://bscscan.com/tx/0x090c08fe033f81f3adab4d9428ab6ec460928563c9482151bcace09e48bc5fcb) |
 | Verified source (exact match, solc 0.8.24, optimizer 200, cancun) | [BscScan code tab](https://bscscan.com/address/0x35586606b9D2Ba984f3A99fcc3cbF744FCA7CB4e#code) |
 | Round 0, "Agent ID Builders Round", opened with a 0.002 BNB pool from an Agentic Wallet holding an Agent ID, through `baw contract-call` preview → execute | [`0x1ce014…d192`](https://bscscan.com/tx/0x1ce014cb46b422aa04549fcc02ae8edd48ceac2f0597a45f8e6dc315d2bcd192) |
-| Agentic Wallet that opened round 0 | [`0xF7d8…84fd`](https://bscscan.com/address/0xF7d8e210B3a871BfA7940b9Fd87B853a1aBA84fd) |
+| Round 1, "Back Something Real", the community round: opened with a 0.023 BNB pool from the same Agentic Wallet, ends 2026-12-09 03:00 UTC | [`0xf10f0a…6fb9`](https://bscscan.com/tx/0xf10f0a12b2b0109a8978c1b99b5e34bbdcc26c852059851eff6fea513c526fb9) |
+| Agentic Wallet that opened rounds 0 and 1 | [`0xF7d8…84fd`](https://bscscan.com/address/0xF7d8e210B3a871BfA7940b9Fd87B853a1aBA84fd) |
 | Agent ID registry the contract checks | [`0x60b9…022f`](https://bscscan.com/address/0x60b9262456de011f7d15a54cdd8c48baaa8b022f) |
 
 Projects, backings and the settlement of round 0 are added here as they happen. The site always shows the live state.
