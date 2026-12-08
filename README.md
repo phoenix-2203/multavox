@@ -1,3 +1,5 @@
+<img src="docs/logo.svg" width="56" height="56" alt="" />
+
 # Multavox
 
 **Many voices, one match.** Quadratic funding on BNB Chain where one Agent ID is one backer.
