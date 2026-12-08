@@ -4,230 +4,627 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Multavox: many voices, one match</title>
-<meta name="description" content="Back BNB Chain projects for free with your Agent ID. A matching pool follows how many different people back each project." />
+<meta name="description" content="Back BNB Chain projects for free with your Agent ID. One verified person, one mark. The matching pool follows how many different people back each project." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&display=swap" rel="stylesheet" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='11' fill='%235A31F4'/%3E%3C/svg%3E" />
 <style>
   :root {
-    --bg: #0e1013; --panel: #16191e; --line: #262a31; --text: #eceef1; --muted: #9aa1ab;
-    --accent: #f3ba2f; --accent-ink: #1a1404; --good: #5fd39a;
+    --page: #F6F7F9; --surface: #FFFFFF; --ink: #17162B; --muted: #6B6A80; --line: #E3E3EC;
+    --violet: #5A31F4; --violet-soft: #ECE7FF; --violet-deep: #3D1DBF; --amber: #B4540A; --amber-soft: #FFF1E3;
+    --radius-s: 8px; --radius-l: 18px;
+    --font: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
   }
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-  a { color: var(--accent); }
-  .wrap { max-width: 980px; margin: 0 auto; padding: 0 20px; }
-  header { padding: 56px 0 28px; border-bottom: 1px solid var(--line); }
-  .brand { font-weight: 700; letter-spacing: .02em; color: var(--muted); font-size: 14px; text-transform: uppercase; }
-  h1 { font-size: clamp(30px, 5vw, 46px); line-height: 1.1; margin: 10px 0 14px; max-width: 18ch; }
-  h1 em { font-style: normal; color: var(--accent); }
-  .lead { color: var(--muted); max-width: 60ch; font-size: 18px; margin: 0; }
-  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 28px 0 0; }
-  .stat { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
-  .stat b { display: block; font-size: 26px; font-variant-numeric: tabular-nums; }
-  .stat span { color: var(--muted); font-size: 13px; }
-  section { padding: 36px 0; border-bottom: 1px solid var(--line); }
-  h2 { font-size: 22px; margin: 0 0 6px; }
-  .sub { color: var(--muted); margin: 0 0 20px; }
-  .round { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 20px; margin-bottom: 18px; }
-  .round-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; align-items: baseline; }
-  .round-head h3 { margin: 0; font-size: 20px; }
-  .pill { font-size: 12px; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
-  .pill.open { color: var(--good); border-color: #2b5a43; }
-  .meta { color: var(--muted); font-size: 14px; margin: 6px 0 14px; }
-  table { width: 100%; border-collapse: collapse; font-size: 15px; }
-  th { text-align: left; font-weight: 500; color: var(--muted); font-size: 13px; padding: 8px 8px; border-bottom: 1px solid var(--line); }
-  td { padding: 12px 8px; border-bottom: 1px solid var(--line); vertical-align: middle; }
-  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
-  .bar { height: 6px; background: #22262d; border-radius: 4px; margin-top: 6px; overflow: hidden; }
-  .bar i { display: block; height: 100%; background: var(--accent); }
-  button { font: inherit; cursor: pointer; border-radius: 8px; border: 1px solid var(--line); background: #20242b; color: var(--text); padding: 7px 12px; font-size: 14px; }
-  button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
-  button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 14px; }
-  pre { background: #0a0b0d; border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; overflow-x: auto; margin: 8px 0; white-space: pre-wrap; word-break: break-word; }
-  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
-  .step { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px; }
-  .step b { color: var(--accent); }
-  .example { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-  .note { color: var(--muted); font-size: 14px; }
-  .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--accent); color: var(--accent-ink); padding: 8px 14px; border-radius: 8px; font-weight: 600; opacity: 0; transition: opacity .2s; pointer-events: none; }
-  .toast.show { opacity: 1; }
-  .empty { color: var(--muted); padding: 18px; border: 1px dashed var(--line); border-radius: 10px; }
-  footer { padding: 28px 0 60px; color: var(--muted); font-size: 14px; }
-  @media (max-width: 720px) {
-    .stats { grid-template-columns: repeat(2, 1fr); }
-    .steps, .example { grid-template-columns: 1fr; }
-    .hide-sm { display: none; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--page); color: var(--ink); font: 400 16px/1.55 var(--font); font-optical-sizing: auto; }
+  a { color: var(--violet-deep); text-underline-offset: 3px; }
+  button { font: inherit; cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--violet); outline-offset: 3px; border-radius: 4px; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+  .num { font-variant-numeric: tabular-nums; }
+
+  /* top bar */
+  .bar { display: flex; align-items: center; justify-content: space-between; padding: 22px 0; gap: 16px; }
+  .mark { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 20px; letter-spacing: -0.01em; text-decoration: none; color: var(--ink); }
+  .mark i { width: 14px; height: 14px; border-radius: 50%; background: var(--violet); display: inline-block; }
+  .bar nav { display: flex; gap: 22px; font-size: 15px; }
+  .bar nav a { color: var(--muted); text-decoration: none; }
+  .bar nav a:hover { color: var(--ink); }
+
+  /* hero */
+  .hero { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; padding: 40px 0 64px; align-items: center; }
+  .hero h1 { font-size: clamp(48px, 7.4vw, 92px); line-height: 0.95; letter-spacing: -0.03em; font-weight: 800; margin: 0 0 24px; font-variation-settings: "opsz" 96; max-width: 9ch; }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 0; }
+  .hero .lead { font-size: 19px; color: var(--muted); max-width: 46ch; margin: 0 0 28px; }
+  .worth { border-top: 1px solid var(--line); margin-top: 22px; padding-top: 20px; }
+  .worth .label { color: var(--muted); font-size: 15px; margin: 0 0 4px; }
+  .worth .big { font-size: 40px; font-weight: 700; letter-spacing: -0.025em; line-height: 1.05; margin: 0; color: var(--violet-deep); }
+  .worth .where { margin: 8px 0 0; font-size: 16px; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; padding: 12px 20px; border: 1px solid var(--ink); background: var(--ink); color: #fff; font-weight: 600; font-size: 15px; }
+  .btn:hover { background: var(--violet-deep); border-color: var(--violet-deep); }
+  .btn.ghost { background: transparent; color: var(--ink); }
+  .btn.ghost:hover { background: var(--violet-soft); border-color: var(--violet); }
+  .btn.small { padding: 8px 14px; font-size: 14px; }
+  .setup-note { font-size: 14px; color: var(--muted); margin: 14px 0 0; }
+
+  /* ink field */
+  .field { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-l); padding: 28px; display: flex; flex-direction: column; }
+  .field-top { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; margin-bottom: 18px; }
+  .field-top .count-label { margin: 0; max-width: 18ch; }
+  .field .count { font-size: 96px; font-weight: 800; line-height: 0.85; letter-spacing: -0.045em; margin: 0; font-variation-settings: "opsz" 96; }
+  .field .count-label { color: var(--muted); font-size: 16px; }
+  .dots { display: flex; flex-wrap: wrap; gap: 7px; align-content: flex-start; }
+  .dot { width: 18px; height: 18px; border-radius: 50%; background: var(--violet); position: relative; }
+  .dot.named { box-shadow: 0 0 0 3px var(--violet-soft); }
+  .dot.ghost { background: transparent; border: 1.5px dashed #C9C4E8; }
+  .dot.fresh { animation: drop 900ms cubic-bezier(.2,.9,.3,1.3) both; }
+  @keyframes drop { 0% { transform: scale(0); opacity: 0; } 60% { transform: scale(1.25); opacity: 1; } 100% { transform: scale(1); } }
+  .field .foot { margin-top: 18px; font-size: 14px; color: var(--muted); }
+
+  /* sections */
+  section.block { padding: 56px 0; border-top: 1px solid var(--line); }
+  .block h2 { font-size: 34px; letter-spacing: -0.025em; line-height: 1.1; margin: 0 0 8px; font-weight: 700; }
+  .block .intro { color: var(--muted); margin: 0 0 28px; max-width: 64ch; font-size: 17px; }
+  .round-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 18px; }
+  .round-head h3 { font-size: 22px; margin: 0; letter-spacing: -0.015em; }
+  .facts { display: flex; flex-wrap: wrap; gap: 8px 22px; color: var(--muted); font-size: 15px; }
+  .facts b { color: var(--ink); font-weight: 600; }
+  .status { font-size: 14px; font-weight: 600; padding: 4px 12px; border-radius: 999px; background: var(--violet-soft); color: var(--violet-deep); }
+  .status.ended { background: #EEEEF2; color: var(--muted); }
+
+  /* ledger */
+  .ledger { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-l); overflow: hidden; }
+  .row { border-top: 1px solid var(--line); }
+  .row:first-child { border-top: 0; }
+  .row-main { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1.2fr) 210px 130px; gap: 18px; align-items: center; padding: 18px 20px; }
+  .row-main:hover { background: #FAFAFD; }
+  .row-toggle { display: grid; grid-template-columns: 32px 1fr; gap: 8px; align-items: baseline; background: none; border: 0; padding: 0; text-align: left; color: inherit; }
+  .row-toggle:hover .ptitle { color: var(--violet-deep); }
+  .rank { font-weight: 700; color: var(--muted); font-size: 18px; }
+  .ptitle { font-weight: 600; font-size: 18px; letter-spacing: -0.01em; overflow-wrap: anywhere; }
+  .psub { color: var(--muted); font-size: 14px; }
+  .strip { display: flex; flex-wrap: wrap; gap: 4px; }
+  .strip .dot { width: 11px; height: 11px; }
+  .strip .dot.inside { background: var(--amber); }
+  .people { font-size: 14px; color: var(--muted); margin-top: 6px; }
+  .moves { font-size: 15px; line-height: 1.3; }
+  .moves b { font-size: 18px; letter-spacing: -0.015em; display: block; white-space: nowrap; }
+  .unlock { display: inline-block; font-size: 13px; font-weight: 600; color: var(--violet-deep); background: var(--violet-soft); border-radius: 999px; padding: 3px 10px; margin-top: 4px; }
+  .row-act { justify-self: end; }
+  .detail { display: none; padding: 4px 20px 22px 76px; }
+  .row.open .detail { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+  .detail h4 { margin: 0 0 8px; font-size: 15px; }
+  .names { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { font-size: 13px; padding: 3px 10px; border-radius: 999px; background: #F1F1F6; }
+  .chip.inside { background: var(--amber-soft); color: var(--amber); }
+  pre.code { background: #F4F3FA; border: 1px solid var(--line); border-radius: var(--radius-s); padding: 10px 12px; font-size: 13px; white-space: pre-wrap; overflow-wrap: anywhere; margin: 0 0 8px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .empty { padding: 28px 20px; color: var(--muted); }
+
+  /* two-column lower area */
+  .duo { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+  .panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-l); padding: 22px 24px; }
+  .panel h3 { margin: 0 0 6px; font-size: 20px; letter-spacing: -0.015em; }
+  .panel p.sub { margin: 0 0 16px; color: var(--muted); font-size: 15px; }
+  .feed { list-style: none; margin: 0; padding: 0; }
+  .feed li { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); font-size: 15px; }
+  .feed li:first-child { border-top: 0; }
+  .feed .when { color: var(--muted); white-space: nowrap; font-size: 14px; }
+  table.int { width: 100%; border-collapse: collapse; font-size: 15px; }
+  table.int th { text-align: left; font-weight: 500; color: var(--muted); font-size: 13px; padding: 6px 0; border-bottom: 1px solid var(--line); }
+  table.int td { padding: 10px 0; border-bottom: 1px solid var(--line); }
+  table.int .r { text-align: right; }
+  .flag { color: var(--amber); }
+  .flags { margin: 14px 0 0; padding: 0; list-style: none; font-size: 14px; }
+  .flags li { padding: 8px 12px; background: var(--amber-soft); border-radius: var(--radius-s); margin-top: 6px; color: #6F3A0D; }
+
+  /* steps */
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; counter-reset: s; }
+  .step { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-l); padding: 22px; }
+  .step .n { width: 30px; height: 30px; border-radius: 50%; background: var(--violet); color: #fff; display: grid; place-items: center; font-weight: 700; margin-bottom: 12px; }
+  .step h3 { margin: 0 0 6px; font-size: 18px; }
+  .step p { margin: 0 0 12px; color: var(--muted); font-size: 15px; }
+
+  .formula { font-size: 22px; letter-spacing: -0.01em; margin: 4px 0 18px; }
+  .note { font-size: 14px; color: var(--muted); }
+  footer { padding: 40px 0 70px; color: var(--muted); font-size: 14px; border-top: 1px solid var(--line); }
+
+  .toast { position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 20px); background: var(--ink); color: #fff; padding: 12px 18px; border-radius: 12px; font-size: 15px; opacity: 0; transition: opacity .2s, transform .2s; pointer-events: none; max-width: 90vw; }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  @media (max-width: 900px) {
+    .hero, .duo { grid-template-columns: 1fr; gap: 28px; }
+    .steps { grid-template-columns: 1fr; }
+    .row-main { grid-template-columns: 1fr; gap: 10px; }
+    .row-main > .strip-col, .row-main > .moves, .row-main > .row-act { padding-left: 40px; justify-self: start; }
+    .detail, .row.open .detail { padding-left: 20px; grid-template-columns: 1fr; }
+    .bar nav { display: none; }
+    .field .count { font-size: 72px; }
   }
+  @media (prefers-reduced-motion: reduce) { .dot.fresh { animation: none; } .toast { transition: none; } }
 </style>
 </head>
 <body>
-<header>
-  <div class="wrap">
-    <div class="brand">Multavox · BNB Chain</div>
-    <h1>Ten people <em>beat</em> one big wallet.</h1>
-    <p class="lead">Back projects for free with your Agent ID. When a round ends, a matching pool goes to the projects the most different people backed. One Agent ID is one voice, so nobody can fake support with extra wallets. Sending BNB is optional.</p>
-    <div class="stats" aria-live="polite">
-      <div class="stat"><b id="s-backers">–</b><span>Agent IDs who backed</span></div>
-      <div class="stat"><b id="s-backings">–</b><span>backings</span></div>
-      <div class="stat"><b id="s-raised">–</b><span>BNB sent to projects</span></div>
-      <div class="stat"><b id="s-pool">–</b><span>BNB in matching pools</span></div>
-    </div>
-  </div>
-</header>
+<div class="wrap">
+  <header class="bar">
+    <a class="mark" href="./"><i aria-hidden="true"></i>Multavox</a>
+    <nav aria-label="Sections">
+      <a href="#projects">Projects</a>
+      <a href="#setup">Get set up</a>
+      <a href="#integrity">Integrity check</a>
+      <a href="#sponsor">Sponsor a round</a>
+    </nav>
+  </header>
 
-<main class="wrap">
-  <section id="rounds">
-    <h2>Rounds</h2>
-    <p class="sub">Live from BNB Chain. "Match now" is what each project would get if the round ended this minute.</p>
-    <div id="round-list"><div class="empty">Loading rounds…</div></div>
-  </section>
+  <main>
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <h1 id="hero-title">One person, one mark.</h1>
+        <p class="lead">Back BNB Chain projects for free with your Agent ID. When the round ends, the matching pool goes to the projects the most different people backed. Extra wallets can't make extra marks, so your single free mark moves real money.</p>
+        <p class="actions">
+          <button class="btn" id="worth-btn" type="button" disabled>Copy the prompt for my agent</button>
+          <a class="btn ghost" href="#setup">Get set up</a>
+        </p>
+        <p class="setup-note">First time? Turn on Developer Mode once in the Binance App. It lasts 7 days.</p>
+      </div>
+      <div class="field">
+        <div class="field-top">
+          <p class="count num" id="field-count">0</p>
+          <p class="count-label" id="field-label">verified people have made their mark.</p>
+        </div>
+        <div class="dots" id="field-dots" role="img" aria-label="One mark per verified backer"></div>
+        <p class="foot" id="field-foot">Each mark is one Agent ID, checked on-chain.</p>
+        <div class="worth" id="worth" aria-live="polite">
+          <p class="label">Right now, one free mark from you is worth up to</p>
+          <p class="big num" id="worth-big">…</p>
+          <p class="where" id="worth-where">Reading the round from BNB Chain.</p>
+        </div>
+      </div>
+    </section>
 
-  <section id="how">
-    <h2>Back a project with your agent</h2>
-    <p class="sub">Agent IDs live in Binance Agentic Wallets, which your AI agent operates. Give your agent the Multavox skill once, then ask it in plain words.</p>
-    <div class="steps">
-      <div class="step"><b>1. Turn on Developer Mode</b><p class="note">Binance App → Agentic Wallet → Settings → Developer Mode. It lasts 7 days.</p></div>
-      <div class="step"><b>2. Add the skill</b><pre id="install-cmd">npx skills add REPO_SLUG</pre><button data-copy="install-cmd">Copy</button></div>
-      <div class="step"><b>3. Ask your agent</b><p class="note">Press "Back" next to any project to copy a ready-made prompt. Your agent previews the transaction and waits for your yes.</p></div>
-    </div>
-  </section>
+    <section class="block" id="projects" aria-labelledby="projects-title">
+      <h2 id="projects-title">Where your mark matters most</h2>
+      <p class="intro">Projects ranked by how much of the pool one more free mark would move to them. A project needs at least two different people before it gets any match, so the second person unlocks it.</p>
+      <div id="rounds"><div class="ledger"><div class="empty">Loading projects from BNB Chain…</div></div></div>
+    </section>
 
-  <section id="why">
-    <h2>How the match works</h2>
-    <p class="sub">Every backer gets a free voice worth 0.001 BNB, plus whatever they choose to send. A project's share of the pool is proportional to <code>(√a + √b + √c …)² − (a + b + c …)</code>, where a, b, c are each backer's weight.</p>
-    <div class="example">
-      <div class="step"><b>Project A</b><p class="note">5 people back it for free (weight 0.001 each).<br>(5 × √0.001)² − 0.005 = <strong>0.02</strong></p></div>
-      <div class="step"><b>Project B</b><p class="note">1 person sends 0.5 BNB (weight 0.501).<br>(√0.501)² − 0.501 = <strong>0</strong></p></div>
-    </div>
-    <p class="note">B raised far more money, but A gets the whole pool because more people care about it. This only works if one person can't pretend to be many. An Agent ID is one per person and can't be transferred, so Multavox checks it on every backing and verifies the <code>name.ai</code> shown next to it on-chain.</p>
-  </section>
+    <section class="block" aria-label="Live activity">
+      <div class="duo">
+        <div class="panel">
+          <h3>Latest marks</h3>
+          <p class="sub">Every backing, live from the chain. Names shown are verified on-chain against the Agent ID registry.</p>
+          <ul class="feed" id="feed"><li><span class="note">Loading…</span></li></ul>
+        </div>
+        <div class="panel" id="integrity">
+          <h3>Integrity check</h3>
+          <p class="sub">Agent ID stops fake accounts. Real people can still agree to back each other, so we run Vitalik Buterin's pairwise-bounded formula on the public data and show it next to the live share. The contract pays the live share; this check shows where coordination would be discounted.</p>
+          <div id="int-body"><p class="note">Waiting for backings.</p></div>
+        </div>
+      </div>
+    </section>
 
-  <section id="safety">
-    <h2>What to know before you back</h2>
-    <ul class="note">
-      <li>Backing is free apart from network gas (a fraction of a cent). If you choose to send BNB, it goes straight to the project owner and can't be refunded.</li>
-      <li>Backing is support, not an investment. You get no tokens, shares or returns.</li>
-      <li>The contract has no owner and no fees. It holds only matching-pool BNB until a round is settled. <a id="src-link" href="#">Verified source on BscScan</a>.</li>
-      <li>Anyone can settle a round once it ends, and payouts are withdrawn by the project owner.</li>
-    </ul>
-  </section>
-</main>
+    <section class="block" id="setup" aria-labelledby="setup-title">
+      <h2 id="setup-title">Get set up once, then back in one sentence</h2>
+      <p class="intro">Agent IDs live in Binance Agentic Wallets, which your AI agent operates. There's no wallet to connect here: your agent does the backing, and you approve every transaction.</p>
+      <div class="steps">
+        <div class="step">
+          <div class="n" aria-hidden="true">1</div>
+          <h3>Turn on Developer Mode</h3>
+          <p>Binance App, then Agentic Wallet, Settings, Developer Mode. Confirm the warning. It stays on for 7 days.</p>
+        </div>
+        <div class="step">
+          <div class="n" aria-hidden="true">2</div>
+          <h3>Give your agent the skill</h3>
+          <pre class="code" id="install-cmd">npx skills add phoenix-2203/multavox</pre>
+          <button class="btn ghost small" type="button" data-copy="install-cmd">Copy command</button>
+        </div>
+        <div class="step">
+          <div class="n" aria-hidden="true">3</div>
+          <h3>Ask your agent</h3>
+          <pre class="code" id="concierge-prompt">Use the multavox skill to put my voice where it matters most. Explain your pick and show me the preview first.</pre>
+          <button class="btn ghost small" type="button" data-copy="concierge-prompt">Copy prompt</button>
+        </div>
+      </div>
+    </section>
 
-<footer class="wrap">
-  Multavox is an independent project built for the Binance Wallet × BNB Chain Agent ID Hackathon. Not affiliated with or endorsed by Binance.
-</footer>
-<div class="toast" id="toast">Copied</div>
+    <section class="block" aria-labelledby="how-title">
+      <h2 id="how-title">How the money is split</h2>
+      <p class="intro">Each backer gets a free voice worth 0.001 BNB in the formula, plus anything they choose to send. A project's share of the pool is proportional to</p>
+      <p class="formula">(√a + √b + √c …)² − (a + b + c …)</p>
+      <p class="intro">where a, b and c are each backer's weight. Five people backing for free beat one person sending 0.5 BNB, because one backer on their own scores zero. And if someone backs every project, every project gains the same, so only choosing moves money.</p>
+    </section>
+
+    <section class="block" id="sponsor" aria-labelledby="sponsor-title">
+      <h2 id="sponsor-title">Sponsor a round, or start your own</h2>
+      <p class="intro">Anyone can add BNB to a matching pool, with any wallet and no Agent ID needed. Any Agent ID holder can start a round for their own community.</p>
+      <div class="duo">
+        <div class="panel">
+          <h3>Pool sponsors</h3>
+          <p class="sub" id="sponsor-sub">Everyone who funded a pool, straight from the chain.</p>
+          <ul class="feed" id="sponsors"><li><span class="note">Loading…</span></li></ul>
+          <p style="margin:18px 0 0;display:flex;gap:10px;flex-wrap:wrap">
+            <button class="btn small" type="button" id="sponsor-btn">Copy sponsor prompt</button>
+            <a class="btn ghost small" id="bscscan-write" href="#" target="_blank" rel="noopener">Fund from any wallet on BscScan</a>
+          </p>
+        </div>
+        <div class="panel">
+          <h3>Start a round</h3>
+          <p class="sub">Pick a title and an end time, optionally seed the pool. Projects can list as soon as it's live.</p>
+          <pre class="code" id="start-prompt">Use the multavox skill to create a round titled "My community round" ending in 3 days. Show me the preview first.</pre>
+          <button class="btn ghost small" type="button" data-copy="start-prompt">Copy prompt</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>Multavox is open source and has no owner, admin or fees. Backings go straight to projects; only matching pools are held until a round is settled. Backing is support, not an investment: you get no tokens, shares or returns, and any BNB you send can't be refunded.</p>
+    <p><a id="src-link" href="#">Verified contract on BscScan</a> · <a href="https://github.com/phoenix-2203/multavox">Source on GitHub</a>. Independent project for the Binance Wallet × BNB Chain Agent ID Hackathon; not affiliated with Binance.</p>
+  </footer>
+</div>
+<div class="toast" id="toast" role="status"></div>
 
 <script>
-  // ---- config (filled in by scripts/deploy.js) ----
-  let CONTRACT = "0x35586606b9D2Ba984f3A99fcc3cbF744FCA7CB4e";
-  const REPO_SLUG = "phoenix-2203/multavox";
-  const RPCS = ["https://bsc-dataseed.bnbchain.org", "https://bsc-rpc.publicnode.com"];
+/* ------------------------------------------------------------------ config */
+let CONTRACT = "0x35586606b9D2Ba984f3A99fcc3cbF744FCA7CB4e";
+let DEPLOY_BLOCK = 138119917;
+const SITE = "https://phoenix-2203.github.io/multavox/";
+const REPO_SLUG = "phoenix-2203/multavox";
+const RPCS = ["https://bsc-rpc.publicnode.com", "https://bsc-dataseed.bnbchain.org"];
+const LOG_RPCS = ["https://bsc-rpc.publicnode.com"];
+const VOICE = 10n ** 15n; // matches the contract
+const PAIR_M = 2; // pairwise bound, in units of VOICE
 
-  const SEL = { roundCount: "0x127f0b3f", getRound: "0x8f1327c0", getProject: "0x49df9464", estimateMatches: "0xa0261fd5", uniqueBackers: "0xfc803eb3" };
-  const w = (n) => BigInt(n).toString(16).padStart(64, "0");
-  const word = (h, i) => h.slice(i * 64, i * 64 + 64);
-  const num = (h, i) => BigInt("0x" + word(h, i));
-  const str = (h, off) => { const at = off / 32, len = Number(num(h, at)); const hex = h.slice((at + 1) * 64, (at + 1) * 64 + len * 2); return new TextDecoder().decode(new Uint8Array(hex.match(/../g)?.map((x) => parseInt(x, 16)) || [])); };
-  const bnb = (wei, dp = 5) => { const s = wei.toString().padStart(19, "0"); const v = Number(s.slice(0, -18) + "." + s.slice(-18)); return v === 0 ? "0" : v < 10 ** -dp ? "<" + 10 ** -dp : v.toFixed(dp).replace(/\.?0+$/, ""); };
-  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const SEL = { roundCount: "0x127f0b3f", getRound: "0x8f1327c0", getProject: "0x49df9464", estimateMatches: "0xa0261fd5", uniqueBackers: "0xfc803eb3" };
+const TOPIC = {
+  backed: "0xe2f65148c9f1bcbb0cd770a2e4c9bcb6f4f38b0fce826ce4c548457bea32c8fb",
+  funded: "0xd3f7c35e2bedcd85d9a2a1b5df946647205e2f3536da3e7e899d7ade0def8baf",
+  verified: "0x72538b7c7874fbfef408f8ca5b8768f32eabec60c78285ef2ff5dc9ee97d10d3",
+};
 
-  async function ethCall(data) {
-    for (const url of RPCS) {
-      try {
-        const r = await fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "eth_call", params: [{ to: CONTRACT, data }, "latest"] }) });
-        const j = await r.json();
-        if (j.result) return j.result.slice(2);
-      } catch (e) { /* try the next node */ }
-    }
-    throw new Error("Could not reach BNB Chain");
-  }
+// Local testing only (ignored elsewhere): ?rpc=http://127.0.0.1:8545&c=0x...&from=0
+const params = new URLSearchParams(location.search);
+if (["localhost", "127.0.0.1"].includes(location.hostname)) {
+  if (params.get("rpc")) { RPCS.unshift(params.get("rpc")); LOG_RPCS.unshift(params.get("rpc")); }
+  if (/^0x[0-9a-fA-F]{40}$/.test(params.get("c") || "")) CONTRACT = params.get("c");
+  if (params.get("from")) DEPLOY_BLOCK = Number(params.get("from"));
+}
+const focusProject = params.get("project");
+const focusRound = params.get("round");
 
-  async function readRound(id) {
-    const h = await ethCall(SEL.getRound + w(id));
-    const b = Number(num(h, 0)) / 32, f = (i) => num(h, b + i);
-    const r = { id, endsAt: Number(f(1)), finalized: f(2) === 1n, count: Number(f(3)), pool: f(4), raised: f(5), backings: Number(f(6)), title: str(h, b * 32 + Number(f(7))), projects: [] };
-    const est = await ethCall(SEL.estimateMatches + w(id));
-    for (let p = 0; p < r.count; p++) {
-      const ph = await ethCall(SEL.getProject + w(id) + w(p));
-      const c = Number(num(ph, 0)) / 32, g = (i) => num(ph, c + i);
-      r.projects.push({ id: p, owner: "0x" + word(ph, c).slice(24), raised: g(1), backers: Number(g(3)), matched: g(4), title: str(ph, c * 32 + Number(g(5))), link: str(ph, c * 32 + Number(g(6))), est: num(est, 2 + p) });
-    }
-    return r;
-  }
+/* ------------------------------------------------------------------ helpers */
+const $ = (id) => document.getElementById(id);
+const w = (n) => BigInt(n).toString(16).padStart(64, "0");
+const word = (h, i) => h.slice(i * 64, i * 64 + 64);
+const num = (h, i) => BigInt("0x" + word(h, i));
+const dec = new TextDecoder();
+const hexToStr = (hex) => dec.decode(new Uint8Array((hex.match(/../g) || []).map((x) => parseInt(x, 16))));
+const str = (h, off) => { const at = off / 32, len = Number(num(h, at)); return hexToStr(h.slice((at + 1) * 64, (at + 1) * 64 + len * 2)); };
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const short = (a) => a.slice(0, 6) + "…" + a.slice(-4);
+function bnb(wei, dp = 5) {
+  const v = Number(wei) / 1e18;
+  if (v === 0) return "0";
+  if (v < 10 ** -dp) return "<" + 10 ** -dp;
+  return v.toFixed(dp).replace(/\.?0+$/, "");
+}
+function isqrt(n) { if (n < 2n) return n; let x = BigInt(Math.floor(Math.sqrt(Number(n)))); while (x * x > n) x--; while ((x + 1n) * (x + 1n) <= n) x++; return x; }
+const pct = (a, b) => (b > 0n ? Number((a * 10000n) / b) / 100 : 0);
+const safeHref = (l) => (/^https?:\/\//i.test(l) ? l : /^(x\.com|github\.com|t\.me)\//i.test(l) ? "https://" + l : null);
 
-  function timeLeft(t) {
-    const s = t - Date.now() / 1000;
-    if (s <= 0) return "ended";
-    const d = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600), m = Math.floor((s % 3600) / 60);
-    return (d ? d + "d " : "") + h + "h " + m + "m left";
-  }
-
-  const safeHref = (l) => /^https?:\/\//i.test(l) ? l : /^(x\.com|github\.com|t\.me)\//i.test(l) ? "https://" + l : null;
-
-  function renderRound(r) {
-    const open = Date.now() / 1000 < r.endsAt && !r.finalized;
-    const shown = r.finalized ? "matched" : "est";
-    const maxShare = r.projects.reduce((m, p) => (p[shown] > m ? p[shown] : m), 0n);
-    const rows = [...r.projects].sort((a, b) => b.backers - a.backers).map((p) => {
-      const href = safeHref(p.link);
-      const pct = maxShare > 0n ? Number((p[shown] * 100n) / maxShare) : 0;
-      return `<tr>
-        <td><strong>${esc(p.title)}</strong>${href ? ` · <a href="${esc(href)}" target="_blank" rel="noopener nofollow">link</a>` : ""}<div class="bar" aria-hidden="true"><i style="width:${pct}%"></i></div></td>
-        <td class="num">${p.backers}</td>
-        <td class="num hide-sm">${bnb(p.raised)}</td>
-        <td class="num">${bnb(p[shown])}</td>
-        <td class="num">${open ? `<button class="primary" data-prompt="Use the multavox skill to back project ${p.id} (${esc(p.title)}) in Multavox round ${r.id} for free (no BNB). Show me the preview before you execute.">Back</button>` : ""}</td>
-      </tr>`;
-    }).join("");
-    return `<div class="round">
-      <div class="round-head"><h3>${esc(r.title)}</h3><span class="pill ${open ? "open" : ""}">${r.finalized ? "settled" : open ? timeLeft(r.endsAt) : "ended, waiting to settle"}</span></div>
-      <div class="meta">Round ${r.id} · pool ${bnb(r.pool)} BNB · ${r.backings} backings · ${bnb(r.raised)} BNB sent to projects</div>
-      ${r.projects.length ? `<table>
-        <thead><tr><th>Project</th><th class="num">People</th><th class="num hide-sm">BNB raised</th><th class="num">${r.finalized ? "Matched" : "Match now"}</th><th></th></tr></thead>
-        <tbody>${rows}</tbody></table>` : `<div class="empty">No projects yet. Ask your agent: "Use the multavox skill to list my project in round ${r.id}."</div>`}
-    </div>`;
-  }
-
-  async function load() {
-    document.getElementById("install-cmd").textContent = "npx skills add " + REPO_SLUG;
-    document.getElementById("src-link").href = "https://bscscan.com/address/" + CONTRACT + "#code";
-    const list = document.getElementById("round-list");
+async function rpc(method, params, list = RPCS) {
+  let last;
+  for (const url of list) {
     try {
-      const count = Number(BigInt("0x" + (await ethCall(SEL.roundCount))));
-      document.getElementById("s-backers").textContent = Number(BigInt("0x" + (await ethCall(SEL.uniqueBackers))));
-      if (!count) { list.innerHTML = '<div class="empty">No rounds yet.</div>'; return; }
-      const ids = [...Array(count).keys()].reverse().slice(0, 6);
-      const rounds = [];
-      for (const id of ids) rounds.push(await readRound(id));
-      let backings = 0, raised = 0n, pool = 0n;
-      for (const r of rounds) { backings += r.backings; raised += r.raised; pool += r.pool; }
-      document.getElementById("s-backings").textContent = backings;
-      document.getElementById("s-raised").textContent = bnb(raised, 4);
-      document.getElementById("s-pool").textContent = bnb(pool, 4);
-      list.innerHTML = rounds.map(renderRound).join("");
-    } catch (e) {
-      list.innerHTML = `<div class="empty">${esc(e.message)}. Refresh to try again.</div>`;
+      const r = await fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }) });
+      const j = await r.json();
+      if (j.result !== undefined) return j.result;
+      last = new Error(j.error && j.error.message);
+    } catch (e) { last = e; }
+  }
+  throw last || new Error("BNB Chain didn't respond");
+}
+const call = async (data) => (await rpc("eth_call", [{ to: CONTRACT, data }, "latest"])).slice(2);
+
+/* ------------------------------------------------------------------ reads */
+async function readRound(id) {
+  const h = await call(SEL.getRound + w(id));
+  const b = Number(num(h, 0)) / 32, f = (i) => num(h, b + i);
+  const r = { id, creator: "0x" + word(h, b).slice(24), endsAt: Number(f(1)), finalized: f(2) === 1n, count: Number(f(3)), pool: f(4), raised: f(5), backings: Number(f(6)), title: str(h, b * 32 + Number(f(7))), projects: [] };
+  const est = await call(SEL.estimateMatches + w(id));
+  for (let p = 0; p < r.count; p++) {
+    const ph = await call(SEL.getProject + w(id) + w(p));
+    const c = Number(num(ph, 0)) / 32, g = (i) => num(ph, c + i);
+    r.projects.push({ id: p, owner: ("0x" + word(ph, c).slice(24)).toLowerCase(), raised: g(1), sumSqrt: g(2), backers: Number(g(3)), matched: g(4), title: str(ph, c * 32 + Number(g(5))), link: str(ph, c * 32 + Number(g(6))), est: num(est, 2 + p) });
+  }
+  return r;
+}
+
+async function readLogs() {
+  const latest = Number(await rpc("eth_blockNumber", [], LOG_RPCS));
+  const CHUNK = 10000;
+  const ranges = [];
+  for (let from = DEPLOY_BLOCK; from <= latest; from += CHUNK) ranges.push([from, Math.min(latest, from + CHUNK - 1)]);
+  const out = [];
+  for (let i = 0; i < ranges.length; i += 4) {
+    const batch = await Promise.all(ranges.slice(i, i + 4).map(([a, b]) =>
+      rpc("eth_getLogs", [{ address: CONTRACT, fromBlock: "0x" + a.toString(16), toBlock: "0x" + b.toString(16), topics: [[TOPIC.backed, TOPIC.funded, TOPIC.verified]] }], LOG_RPCS).catch(() => [])));
+    batch.forEach((l) => out.push(...l));
+  }
+  return { latest, logs: out };
+}
+
+function parseLogs(logs) {
+  const backs = [], funds = [], names = {};
+  for (const l of logs) {
+    const d = l.data.slice(2);
+    if (l.topics[0] === TOPIC.backed) {
+      backs.push({ round: Number(BigInt(l.topics[1])), project: Number(BigInt(l.topics[2])), backer: ("0x" + l.topics[3].slice(26)).toLowerCase(), name: str(d, Number(num(d, 0))), amount: num(d, 1), block: Number(l.blockNumber), tx: l.transactionHash });
+    } else if (l.topics[0] === TOPIC.funded) {
+      funds.push({ round: Number(BigInt(l.topics[1])), funder: ("0x" + l.topics[2].slice(26)).toLowerCase(), amount: num(d, 0), block: Number(l.blockNumber), tx: l.transactionHash });
+    } else if (l.topics[0] === TOPIC.verified) {
+      names[("0x" + l.topics[1].slice(26)).toLowerCase()] = str(d, Number(num(d, 0)));
     }
   }
+  for (const b of backs) if (b.name) names[b.backer] = b.name;
+  return { backs, funds, names };
+}
 
-  function toast(msg) { const t = document.getElementById("toast"); t.textContent = msg; t.classList.add("show"); setTimeout(() => t.classList.remove("show"), 1600); }
-  document.addEventListener("click", async (e) => {
-    const b = e.target.closest("button");
-    if (!b) return;
-    const text = b.dataset.prompt || (b.dataset.copy && document.getElementById(b.dataset.copy).textContent);
-    if (!text) return;
-    try { await navigator.clipboard.writeText(text); toast(b.dataset.prompt ? "Prompt copied. Paste it to your agent." : "Copied"); }
-    catch { prompt("Copy this:", text); }
-  });
-
-  // Local testing only (ignored on any other host): ?rpc=http://127.0.0.1:8545&c=0x...
-  const params = new URLSearchParams(location.search);
-  if (["localhost", "127.0.0.1"].includes(location.hostname)) {
-    if (params.get("rpc")) RPCS.unshift(params.get("rpc"));
-    if (/^0x[0-9a-fA-F]{40}$/.test(params.get("c") || "")) CONTRACT = params.get("c");
+/* ------------------------------------------------------------------ math */
+// Score exactly as the contract computes it.
+function score(sumSqrt, backers, raised) {
+  const sq = sumSqrt * sumSqrt, weight = BigInt(backers) * VOICE + raised;
+  return sq > weight ? sq - weight : 0n;
+}
+// How much of the pool one more free backer would move to project p.
+function voiceValue(round, p) {
+  const scores = round.projects.map((q) => score(q.sumSqrt, q.backers, q.raised));
+  const total = scores.reduce((a, b) => a + b, 0n);
+  const now = total > 0n ? (round.pool * scores[p.id]) / total : 0n;
+  const s2 = score(p.sumSqrt + isqrt(VOICE), p.backers + 1, p.raised);
+  const total2 = total - scores[p.id] + s2;
+  const after = total2 > 0n ? (round.pool * s2) / total2 : 0n;
+  return after > now ? after - now : 0n;
+}
+// Pairwise-bounded shares (Buterin 2019), computed from public backings. Display only.
+function boundedShares(round, backs) {
+  const mine = backs.filter((b) => b.round === round.id);
+  const per = {}; // backer -> project -> weight (in VOICE units)
+  for (const b of mine) {
+    per[b.backer] = per[b.backer] || {};
+    // weight in VOICE units: a free voice of 1, plus any BNB sent
+    per[b.backer][b.project] = (per[b.backer][b.project] || 1) + Number(b.amount) / Number(VOICE);
   }
-  load();
-  setInterval(load, 60000);
+  const backers = Object.keys(per);
+  const root = (i, q) => Math.sqrt(per[i][q] || 0);
+  const coord = (i, j) => { let s = 0; for (const q in per[i]) if (per[j][q]) s += root(i, q) * root(j, q); return s; };
+  const sub = round.projects.map((p) => {
+    const list = backers.filter((i) => per[i][p.id]);
+    let s = 0;
+    for (let a = 0; a < list.length; a++) for (let b = a + 1; b < list.length; b++) {
+      const k = PAIR_M / (PAIR_M + coord(list[a], list[b]));
+      s += 2 * k * root(list[a], p.id) * root(list[b], p.id);
+    }
+    return s;
+  });
+  const total = sub.reduce((a, b) => a + b, 0);
+  return sub.map((s) => (total > 0 ? s / total : 0));
+}
+
+/* ------------------------------------------------------------------ render */
+const ownerName = (addr, names) => (names[addr] ? names[addr] + ".ai" : short(addr));
+function timeLeft(t) {
+  const s = t - Date.now() / 1000;
+  if (s <= 0) return null;
+  const d = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600), m = Math.floor((s % 3600) / 60);
+  return (d ? d + "d " : "") + h + "h " + m + "m left";
+}
+function promptFor(round, p) {
+  return `Use the multavox skill to back project ${p.id} ("${p.title}") in Multavox round ${round.id} for free. Show me the preview first.`;
+}
+
+let seenBackers = null;
+function renderField(backs, names) {
+  const unique = [];
+  const set = new Set();
+  for (const b of backs) if (!set.has(b.backer)) { set.add(b.backer); unique.push(b.backer); }
+  $("field-count").textContent = unique.length;
+  $("field-label").textContent = unique.length === 1 ? "verified person has made their mark." : "verified people have made their mark.";
+  const fresh = seenBackers ? unique.filter((a) => !seenBackers.has(a)) : [];
+  const dots = unique.map((a) => `<span class="dot ${names[a] ? "named" : ""} ${fresh.includes(a) ? "fresh" : ""}" title="${esc(ownerName(a, names))}"></span>`);
+  const ghosts = Math.max(0, 30 - unique.length);
+  for (let i = 0; i < ghosts; i++) dots.push('<span class="dot ghost" aria-hidden="true"></span>');
+  $("field-dots").innerHTML = dots.join("");
+  $("field-foot").textContent = unique.length < 30
+    ? `${30 - unique.length} more people fill this field. Each mark is one Agent ID, checked on-chain.`
+    : "Each mark is one Agent ID, checked on-chain. A second wallet can't make a second mark.";
+  seenBackers = set;
+}
+
+function renderRound(round, backs, names, bounded) {
+  const open = !round.finalized && Date.now() / 1000 < round.endsAt;
+  const left = timeLeft(round.endsAt);
+  const mine = backs.filter((b) => b.round === round.id);
+  const owners = new Set(round.projects.map((p) => p.owner));
+  const rows = round.projects.map((p) => {
+    const v = open ? voiceValue(round, p) : 0n;
+    const backersOf = [...new Set(mine.filter((b) => b.project === p.id).map((b) => b.backer))];
+    return { p, v, backersOf };
+  }).sort((a, b) => (b.v > a.v ? 1 : b.v < a.v ? -1 : b.p.backers - a.p.backers));
+
+  const body = rows.map(({ p, v, backersOf }, i) => {
+    const href = safeHref(p.link);
+    const inside = backersOf.filter((a) => owners.has(a));
+    const strip = backersOf.map((a) => `<span class="dot ${owners.has(a) ? "inside" : ""}" title="${esc(ownerName(a, names))}"></span>`).join("") || '<span class="note">No marks yet</span>';
+    const share = round.finalized ? p.matched : p.est;
+    let moves;
+    if (!open) moves = `<b class="num">${pct(share, round.pool)}%</b>${round.finalized ? "of the pool, matched" : "of the pool if settled now"}`;
+    else if (p.backers === 0) moves = `<b>Be first</b>It needs two people before any match<span class="unlock">2 people unlock it</span>`;
+    else if (p.backers === 1) moves = `<b class="num">${pct(v, round.pool)}% of the pool</b>moves with your mark<span class="unlock">1 more person unlocks it</span>`;
+    else moves = `<b class="num">${pct(v, round.pool)}% of the pool</b>moves with your mark`;
+    const badge = `[![Backed on Multavox](${SITE}badges/r${round.id}-p${p.id}.svg)](${SITE}?round=${round.id}&project=${p.id})`;
+    const share_post = `${backersOf.length} verified ${backersOf.length === 1 ? "person backs" : "people back"} ${p.title} on Multavox, one Agent ID each. Add your mark for free: ${SITE}?round=${round.id}&project=${p.id} #BinanceWalletHackathon #AgenticWallet`;
+    const focus = String(p.id) === focusProject && (focusRound === null || String(round.id) === focusRound);
+    return `<div class="row ${focus ? "open" : ""}" id="r${round.id}-p${p.id}">
+      <div class="row-main">
+        <button class="row-toggle" type="button" aria-expanded="${focus}" data-toggle="r${round.id}-p${p.id}">
+          <span class="rank num">${i + 1}</span>
+          <span><span class="ptitle">${esc(p.title)}</span><br /><span class="psub">by ${esc(ownerName(p.owner, names))}${href ? ", " + esc(new URL(href).hostname.replace(/^www\./, "")) : ""}</span></span>
+        </button>
+        <span class="strip-col"><span class="strip">${strip}</span><span class="people num">${p.backers} ${p.backers === 1 ? "person" : "people"}${inside.length ? ` · ${inside.length} from project owners` : ""}</span></span>
+        <span class="moves">${moves}</span>
+        <span class="row-act">${open ? `<button class="btn small" type="button" data-prompt="${esc(promptFor(round, p))}">Back for free</button>` : ""}</span>
+      </div>
+      <div class="detail">
+        <div>
+          <h4>Who backed it</h4>
+          <div class="names">${backersOf.map((a) => `<span class="chip ${owners.has(a) ? "inside" : ""}">${esc(ownerName(a, names))}</span>`).join("") || '<span class="note">Nobody yet. The first two people unlock its match.</span>'}</div>
+          <p class="note" style="margin-top:12px">${href ? `<a href="${esc(href)}" target="_blank" rel="noopener nofollow">Open the project</a> · ` : ""}${p.raised > 0n ? `${bnb(p.raised)} BNB sent directly to the project · ` : ""}Owner ${esc(short(p.owner))}</p>
+        </div>
+        <div>
+          <h4>Proof of Community</h4>
+          <p class="note" style="margin:0 0 8px">A live count of verified humans backing this project. Paste it into a README or a submission.</p>
+          <pre class="code" id="badge-r${round.id}-p${p.id}">${esc(badge)}</pre>
+          <p style="display:flex;gap:8px;flex-wrap:wrap;margin:0">
+            <button class="btn ghost small" type="button" data-copy="badge-r${round.id}-p${p.id}">Copy badge</button>
+            <button class="btn ghost small" type="button" data-text="${esc(share_post)}">Copy post</button>
+            <button class="btn ghost small" type="button" data-text="${esc(SITE + "?round=" + round.id + "&project=" + p.id)}">Copy link</button>
+          </p>
+        </div>
+      </div>
+    </div>`;
+  }).join("");
+
+  return `<div style="margin-bottom:40px">
+    <div class="round-head">
+      <h3>${esc(round.title)}</h3>
+      <span class="status ${open ? "" : "ended"}">${round.finalized ? "Settled" : open ? left : "Ended, ready to settle"}</span>
+    </div>
+    <div class="facts" style="margin-bottom:16px">
+      <span>Pool <b class="num">${bnb(round.pool)} BNB</b></span>
+      <span><b class="num">${round.projects.length}</b> projects</span>
+      <span><b class="num">${round.backings}</b> backings</span>
+      <span>Round ${round.id}</span>
+    </div>
+    <div class="ledger">${body || `<div class="empty">No projects yet. Ask your agent: "Use the multavox skill to list my project in round ${round.id}."</div>`}</div>
+  </div>`;
+}
+
+function renderWorth(rounds) {
+  let best = null;
+  for (const r of rounds) {
+    if (r.finalized || Date.now() / 1000 >= r.endsAt) continue;
+    for (const p of r.projects) {
+      const v = voiceValue(r, p);
+      const s = { r, p, v, share: pct(v, r.pool) };
+      if (!best || v > best.v || (v === best.v && p.backers === 1)) best = s;
+    }
+  }
+  const btn = $("worth-btn");
+  if (!best) {
+    $("worth-big").textContent = "Your first mark";
+    $("worth-where").textContent = rounds.length ? "No projects are listed yet. The first two people to back a project unlock its match." : "No round is open yet.";
+    btn.disabled = true;
+    return;
+  }
+  if (best.v === 0n) {
+    $("worth-big").textContent = "The unlock";
+    $("worth-where").innerHTML = `On <b>${esc(best.p.title)}</b>: every project needs two people before it gets any match. Be one of them.`;
+  } else {
+    $("worth-big").textContent = `${best.share}% of the pool`;
+    $("worth-where").innerHTML = `That's ${bnb(best.v)} BNB moving to <b>${esc(best.p.title)}</b>${best.p.backers === 1 ? ", and your mark unlocks its match" : ""}.`;
+  }
+  btn.disabled = false;
+  btn.dataset.prompt = "Use the multavox skill to put my voice where it matters most. Explain your pick and show me the preview first.";
+}
+
+function renderFeed(backs, names, rounds) {
+  const titles = {};
+  rounds.forEach((r) => r.projects.forEach((p) => (titles[r.id + ":" + p.id] = p.title)));
+  const items = [...backs].sort((a, b) => b.block - a.block).slice(0, 8);
+  $("feed").innerHTML = items.length
+    ? items.map((b) => `<li><span><b>${esc(ownerName(b.backer, names))}</b> backed ${esc(titles[b.round + ":" + b.project] || "a project")}${b.amount > 0n ? ` and sent ${bnb(b.amount)} BNB` : ""}</span><a class="when" href="https://bscscan.com/tx/${b.tx}" target="_blank" rel="noopener">view</a></li>`).join("")
+    : '<li><span class="note">No marks yet. The first one shows up here.</span></li>';
+}
+
+function renderIntegrity(rounds, backs, names) {
+  const r = rounds.find((x) => x.projects.some((p) => p.backers > 1)) || rounds[0];
+  if (!r || !backs.some((b) => b.round === r.id)) { $("int-body").innerHTML = '<p class="note">Waiting for backings.</p>'; return; }
+  const bounded = boundedShares(r, backs);
+  const live = r.projects.map((p) => (r.pool > 0n ? Number((r.finalized ? p.matched : p.est) * 10000n / (r.pool || 1n)) / 100 : 0));
+  const rows = r.projects.map((p, i) => {
+    const b = Math.round(bounded[i] * 10000) / 100, diff = b - live[i];
+    return `<tr><td>${esc(p.title)}</td><td class="r num">${live[i]}%</td><td class="r num">${b}%</td><td class="r num ${diff < -5 ? "flag" : ""}">${diff > 0 ? "+" : ""}${Math.round(diff * 100) / 100}</td></tr>`;
+  }).join("");
+  // Mutual backing between project owners
+  const mine = backs.filter((b) => b.round === r.id);
+  const ownerOf = {}; r.projects.forEach((p) => (ownerOf[p.id] = p.owner));
+  const backed = new Set(mine.map((b) => b.backer + ">" + ownerOf[b.project]));
+  const flags = [];
+  const ownersList = [...new Set(r.projects.map((p) => p.owner))];
+  for (let a = 0; a < ownersList.length; a++) for (let b = a + 1; b < ownersList.length; b++) {
+    const x = ownersList[a], y = ownersList[b];
+    if (backed.has(x + ">" + y) && backed.has(y + ">" + x)) flags.push(`${ownerName(x, names)} and ${ownerName(y, names)} own projects and back each other.`);
+  }
+  $("int-body").innerHTML = `<table class="int"><thead><tr><th>${esc(r.title)}</th><th class="r">Live share</th><th class="r">Checked share</th><th class="r">Gap</th></tr></thead><tbody>${rows}</tbody></table>
+    ${flags.length ? `<ul class="flags">${flags.map((f) => `<li>${esc(f)}</li>`).join("")}</ul>` : '<p class="note" style="margin-top:12px">No project owners back each other.</p>'}`;
+}
+
+function renderSponsors(funds, names, rounds) {
+  const byFunder = {};
+  for (const f of funds) { const k = f.funder; byFunder[k] = (byFunder[k] || 0n) + f.amount; }
+  const list = Object.entries(byFunder).sort((a, b) => (b[1] > a[1] ? 1 : -1));
+  $("sponsors").innerHTML = list.length
+    ? list.map(([a, amt]) => `<li><span><b>${esc(ownerName(a, names))}</b></span><span class="num">${bnb(amt)} BNB</span></li>`).join("")
+    : '<li><span class="note">No sponsors yet.</span></li>';
+  const open = rounds.find((r) => !r.finalized && Date.now() / 1000 < r.endsAt);
+  const id = open ? open.id : 0;
+  $("sponsor-btn").dataset.prompt = `Use the multavox skill to add 0.001 BNB to the matching pool of Multavox round ${id}. Show me the preview first.`;
+  $("bscscan-write").href = `https://bscscan.com/address/${CONTRACT}#writeContract`;
+}
+
+/* ------------------------------------------------------------------ load */
+async function load() {
+  $("src-link").href = `https://bscscan.com/address/${CONTRACT}#code`;
+  try {
+    const count = Number(BigInt("0x" + (await call(SEL.roundCount))));
+    const ids = [...Array(count).keys()].reverse().slice(0, 4);
+    const rounds = [];
+    for (const id of ids) rounds.push(await readRound(id));
+    let backs = [], funds = [], names = {};
+    try { ({ backs, funds, names } = parseLogs((await readLogs()).logs)); } catch (e) { /* events are optional */ }
+    renderWorth(rounds);
+    renderField(backs, names);
+    $("rounds").innerHTML = rounds.length ? rounds.map((r) => renderRound(r, backs, names)).join("") : '<div class="ledger"><div class="empty">No rounds yet.</div></div>';
+    renderFeed(backs, names, rounds);
+    renderIntegrity(rounds, backs, names);
+    renderSponsors(funds, names, rounds);
+    if (focusProject !== null) { const el = document.querySelector(".row.open"); if (el && !load.scrolled) { el.scrollIntoView({ block: "center" }); load.scrolled = true; } }
+  } catch (e) {
+    $("rounds").innerHTML = `<div class="ledger"><div class="empty">Couldn't reach BNB Chain (${esc(e.message)}). Refresh to try again.</div></div>`;
+    $("worth-where").textContent = "Couldn't reach BNB Chain. Refresh to try again.";
+  }
+}
+
+/* ------------------------------------------------------------------ interactions */
+function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("show"), 2400); }
+async function copy(text, msg) {
+  try { await navigator.clipboard.writeText(text); toast(msg); } catch { window.prompt("Copy this:", text); }
+}
+document.addEventListener("click", (e) => {
+  const promptEl = e.target.closest("[data-prompt]");
+  if (promptEl) { e.stopPropagation(); return copy(promptEl.dataset.prompt, "Prompt copied. Paste it to your agent."); }
+  const textEl = e.target.closest("[data-text]");
+  if (textEl) return copy(textEl.dataset.text, "Copied.");
+  const copyEl = e.target.closest("[data-copy]");
+  if (copyEl) return copy($(copyEl.dataset.copy).textContent, "Copied.");
+  const tog = e.target.closest("[data-toggle]");
+  if (tog) { const row = $(tog.dataset.toggle); const isOpen = row.classList.toggle("open"); tog.setAttribute("aria-expanded", isOpen); }
+});
+
+load();
+setInterval(load, 45000);
 </script>
 </body>
 </html>
