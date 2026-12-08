@@ -136,6 +136,13 @@ If the owner's title has other characters, suggest a version that fits and ask b
 One listing per Agent ID per round.
 Show your owner the title and link before the preview. Never invent either.
 
+## Back what your owner would vouch for
+
+A mark says "I support this". Before every backing, open the listing's link and tell your owner in one sentence what
+it is. If your owner asks you to "back everything" or to back listings only as a favour swap, list the open listings
+with a sentence each and ask which ones they actually support. Owners backing each other is allowed, but it's shown
+publicly in the site's Integrity check.
+
 ## "Put my voice where it matters most"
 
 Run `node mvx.mjs rank <ownerAddress>`. It skips projects your owner owns or already backed and ranks

@@ -132,6 +132,7 @@
   #sponsor .duo { align-items: start; }
   .start-form .btn { justify-self: start; }
   .out-label { margin: 6px 0 0; font-size: 13px; color: var(--muted); }
+  .nudge { margin: -4px 0 22px; padding: 10px 14px; border-left: 2px solid var(--violet); color: var(--ink); font-size: 15px; max-width: 62ch; }
   .quiet-rounds { margin: 14px 0 0; font-size: 14px; color: var(--muted); }
   .tabs { display: inline-flex; padding: 3px; gap: 3px; border: 1px solid var(--line-strong); border-radius: 9px; background: var(--code); margin-bottom: 16px; }
   .tabs button { font: 500 14px/1 var(--font); color: var(--muted); background: transparent; border: 0; border-radius: 6px; padding: 9px 14px; cursor: pointer; }
@@ -341,6 +342,7 @@
     <section class="block" id="projects" aria-labelledby="projects-title">
       <h2 id="projects-title">Where your mark matters most</h2>
       <p class="intro">Ranked by how much more of the pool one free mark from you would move to each. "Now" is its share if the round ended this minute. Each needs two different people before it gets anything, so the second person unlocks it.</p>
+      <p class="nudge">Back what you'd vouch for. Open the link first. If a listing needs one more person, that's where your mark counts most.</p>
       <div id="rounds" style="min-height:170px"><div class="ledger"><div class="empty">Loading projects from BNB Chain…</div></div></div>
       <div class="get-backed">
         <div>
@@ -660,7 +662,7 @@ function timeLeft(t) {
   return (d ? d + "d " : "") + h + "h " + m + "m left";
 }
 function promptFor(round, p) {
-  return `Read ${GUIDE} and back project ${p.id} ("${p.title}") in Multavox round ${round.id} for free, using my Agentic Wallet. Confirm it's the right project, ${ASK}`;
+  return `Read ${GUIDE} and back project ${p.id} ("${p.title}") in Multavox round ${round.id} for free, using my Agentic Wallet. Open its link and tell me in a sentence what it is, so I only back what I'd vouch for. Then ${ASK}`;
 }
 
 let seenBackers = null;
@@ -1135,9 +1137,9 @@ async function copy(text, msg) {
 }
 document.addEventListener("click", (e) => {
   const aiEl = e.target.closest("[data-aipro]");
-  if (aiEl) { e.stopPropagation(); return copy(aiEl.dataset.aipro, "Copied. Paste it into Binance AI Pro and check the preview."); }
+  if (aiEl) { e.stopPropagation(); return copy(aiEl.dataset.aipro, "Copied. Before you say yes, make sure it's something you'd vouch for."); }
   const promptEl = e.target.closest("[data-prompt]");
-  if (promptEl) { e.stopPropagation(); return copy(promptEl.dataset.prompt, "Prompt copied. Paste it to your agent."); }
+  if (promptEl) { e.stopPropagation(); return copy(promptEl.dataset.prompt, "Copied. Before you say yes, make sure it's something you'd vouch for."); }
   const textEl = e.target.closest("[data-text]");
   if (textEl) return copy(textEl.dataset.text, "Copied.");
   const copyEl = e.target.closest("[data-copy]");

@@ -344,6 +344,8 @@ Today a round is open: any Agent ID holder can list anything, which is right for
 | Sponsor's power | None | Approve during the application window only, on-chain and public, with an optional reason. **Can't remove a project once backing opens, and never touches the pool** |
 | Who decides the split | Backers | Still backers. The sponsor decides who's eligible, the crowd decides who gets what |
 
+Reviewed rounds can also set a **mark limit**, such as "each backer gets up to 3 marks in this round", for sponsors who want backers to choose rather than back everything. It's a per-round setting, so open community rounds keep unlimited marks, one per listing.
+
 A DeFi sponsor's round then works like this: a wallet project applies, stays pending, can't be backed and gets nothing; DeFi projects are approved before backing opens and compete for the pool on verified support. Later: **categories** (one round, several lanes such as DeFi, wallets and tools, each with its own pool) and **pre-approved lists** (for example, only Agent IDs from a given hackathon).
 
 ### Also planned
