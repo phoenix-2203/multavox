@@ -10,6 +10,7 @@
 //   node mvx.mjs calldata withdraw
 //   node mvx.mjs wei <bnbAmount>                          e.g. 0.0001 -> 100000000000000
 //   node mvx.mjs claimable <address>
+//   node mvx.mjs rank [yourAddress]                     where one more free backing moves the most (skips projects you own or backed)
 // Names are Agent ID labels without ".ai" (alice.ai -> alice).
 
 export const CONTRACT = process.env.MULTAVOX_ADDRESS || "0x35586606b9D2Ba984f3A99fcc3cbF744FCA7CB4e";
@@ -29,6 +30,7 @@ const SEL = {
   getProject: "0x49df9464",
   estimateMatches: "0xa0261fd5",
   claimable: "0x402914f5",
+  isBacker: "0xe97364b1",
   uniqueBackers: "0xfc803eb3",
 };
 
@@ -105,6 +107,7 @@ async function readRound(id) {
     title: str(h, base * 32 + Number(f(7))),
     projects: [],
   };
+  Object.defineProperty(round, "_pool", { value: f(4) });
   const est = await ethCall(call(SEL.estimateMatches, ["uint"], [id]));
   for (let p = 0; p < round.projectCount; p++) {
     const ph = await ethCall(call(SEL.getProject, ["uint", "uint"], [id, p]));
@@ -120,8 +123,33 @@ async function readRound(id) {
       matchIfEndedNowBNB: bnb(num(est, 2 + p)),
       matchedBNB: bnb(g(4)),
     });
+    Object.defineProperty(round.projects.at(-1), "_q", { value: { sumSqrt: g(2), backers: Number(g(3)), raised: g(1) } });
   }
   return round;
+}
+
+// ---------------------------------------------------------------- voice value (same math as the contract)
+const VOICE = 10n ** 15n;
+function isqrt(n) {
+  if (n < 2n) return n;
+  let x = BigInt(Math.floor(Math.sqrt(Number(n))));
+  while (x * x > n) x--;
+  while ((x + 1n) * (x + 1n) <= n) x++;
+  return x;
+}
+function score(q) {
+  const sq = q.sumSqrt * q.sumSqrt, w = BigInt(q.backers) * VOICE + q.raised;
+  return sq > w ? sq - w : 0n;
+}
+function voiceValue(round, i) {
+  const scores = round.projects.map((p) => score(p._q));
+  const total = scores.reduce((a, b) => a + b, 0n);
+  const now = total > 0n ? (round._pool * scores[i]) / total : 0n;
+  const q = round.projects[i]._q;
+  const s2 = score({ sumSqrt: q.sumSqrt + isqrt(VOICE), backers: q.backers + 1, raised: q.raised });
+  const t2 = total - scores[i] + s2;
+  const after = t2 > 0n ? (round._pool * s2) / t2 : 0n;
+  return after > now ? after - now : 0n;
 }
 
 // ---------------------------------------------------------------- CLI
@@ -154,11 +182,35 @@ try {
     const rounds = [];
     for (const id of ids) rounds.push(await readRound(id));
     out({ contract: CONTRACT, rounds: count, uniqueBackers: backers, showing: rounds });
+  } else if (cmd === "rank") {
+    const me = a[0] && /^0x[0-9a-fA-F]{40}$/.test(a[0]) ? a[0].toLowerCase() : null;
+    const count = Number(BigInt("0x" + (await ethCall(SEL.roundCount))));
+    const options = [];
+    for (let id = Math.max(0, count - 4); id < count; id++) {
+      const r = await readRound(id);
+      if (!r.open || r.finalized) continue;
+      for (let i = 0; i < r.projects.length; i++) {
+        const p = r.projects[i];
+        if (me && p.owner.toLowerCase() === me) continue;
+        if (me && BigInt("0x" + (await ethCall(call(SEL.isBacker, ["uint", "uint", "uint"], [id, i, BigInt(me)])))) === 1n) continue;
+        const v = voiceValue(r, i);
+        const share = r._pool > 0n ? Number((v * 10000n) / r._pool) / 100 : 0;
+        options.push({
+          roundId: id, roundTitle: r.title, endsAtUTC: r.endsAtUTC, projectId: i, title: p.title, link: p.link,
+          distinctBackers: p.distinctBackers, yourFreeBackingMovesBNB: bnb(v), yourFreeBackingMovesPoolPercent: share,
+          unlock: p.distinctBackers === 1 ? "Your backing unlocks this project's match" : p.distinctBackers === 0 ? "Needs two people before any match" : null,
+          _v: v,
+        });
+      }
+    }
+    options.sort((x, y) => (y._v > x._v ? 1 : y._v < x._v ? -1 : y.distinctBackers - x.distinctBackers));
+    options.forEach((o) => delete o._v);
+    out({ contract: CONTRACT, skippedOwnAndAlreadyBacked: Boolean(me), ranked: options });
   } else if (cmd === "claimable") {
     const w = BigInt("0x" + (await ethCall(SEL.claimable + word(BigInt(a[0])))));
     out({ address: a[0], claimableBNB: bnb(w) });
   } else {
-    out("usage: node mvx.mjs status [roundId] | calldata <fn> ... | wei <bnb> | claimable <address>");
+    out("usage: node mvx.mjs status [roundId] | rank [yourAddress] | calldata <fn> ... | wei <bnb> | claimable <address>");
   }
 } catch (e) {
   console.error("error:", e.message);

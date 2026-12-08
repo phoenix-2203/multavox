@@ -25,6 +25,7 @@ If the `binance-agentic-wallet` skill is installed, follow its rules too; they t
 | Task | Command |
 | --- | --- |
 | See rounds, projects and live match estimates | `node scripts/mvx.mjs status` (or `status <roundId>`) |
+| Rank where one more free backing moves the most | `node scripts/mvx.mjs rank <yourAddress>` |
 | BNB to wei | `node scripts/mvx.mjs wei 0.0001` |
 | Calldata to back a project | `node scripts/mvx.mjs calldata back <roundId> <projectId> <name>` |
 | Calldata to list a project | `node scripts/mvx.mjs calldata addProject <roundId> "<title>" <link> <name>` |
@@ -61,6 +62,21 @@ that the caller owns it and shows it next to their backing. Pass `""` to skip.
 
 Never execute without a fresh preview and an explicit yes. Never change the amount, project or
 round from what the user asked for. Never build calldata by hand; always use `scripts/mvx.mjs`.
+
+## "Put my voice where it matters most" (concierge)
+
+When the user asks you to choose for them, or asks where their backing counts most:
+
+1. Do steps 1 and 2 of the flow above (identity, Developer Mode).
+2. Run `node scripts/mvx.mjs rank <their address>`. It skips projects they own or already backed and ranks the
+   rest by how much of the pool one more free backing moves (`yourFreeBackingMovesPoolPercent`). Projects with
+   `unlock` set get their first match from this backing; mention that, it's the biggest jump the formula gives.
+3. Read the `link` of the top 3 options yourself (README or page). Summarise each in one or two sentences,
+   quoting what the page says. Never invent what a project does; if a link won't open, say so.
+4. If the user has said what they care about, weigh that above the raw ranking and say why. Recommend one
+   project, show the numbers ("your free backing moves 9.3% of the pool to Agent Radar"), and ask for a yes.
+5. On a yes, back it for free with the normal flow (calldata, preview, explicit yes, execute). Offer the next
+   option afterwards; every project they back counts, and choosing is what moves money.
 
 ## Explaining the match
 
