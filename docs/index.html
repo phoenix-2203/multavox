@@ -130,6 +130,7 @@
   #sponsor .duo { align-items: start; }
   .start-form .btn { justify-self: start; }
   .out-label { margin: 6px 0 0; font-size: 13px; color: var(--muted); }
+  .quiet-rounds { margin: 14px 0 0; font-size: 14px; color: var(--muted); }
   .get-backed { display: grid; grid-template-columns: 1fr 1.2fr; gap: 28px; margin-top: 28px; padding: 24px; border: 1px solid var(--line); border-radius: var(--radius-l); background: var(--surface); }
   .get-backed h3 { margin: 0 0 8px; font-size: 20px; font-weight: 600; letter-spacing: -0.025em; }
   .get-backed p { margin: 0; color: var(--muted); }
@@ -961,7 +962,13 @@ async function load() {
     const openRows = [...document.querySelectorAll(".row.open")].map((r) => r.id);
     renderWorth(rounds);
     renderField(backs, names);
-    $("rounds").innerHTML = rounds.length ? rounds.map((r) => renderRound(r, backs, names)).join("") : '<div class="ledger"><div class="empty">No rounds yet.</div></div>';
+    // Older rounds with nothing listed collapse to one line, so everyone lands in the newest open round.
+    const lead = rounds.find((r) => !r.finalized && Date.now() / 1000 < r.endsAt) || rounds[0];
+    const quiet = rounds.filter((r) => r !== lead && r.projects.length === 0);
+    $("rounds").innerHTML = rounds.length
+      ? rounds.filter((r) => !quiet.includes(r)).map((r) => renderRound(r, backs, names)).join("") +
+        (quiet.length ? `<p class="quiet-rounds">${quiet.map((r) => `Round ${r.id}, ${esc(r.title)}, has no listings`).join("; ")}. ${lead ? `List and back in ${esc(lead.title)} above.` : ""}</p>` : "")
+      : '<div class="ledger"><div class="empty">No rounds yet.</div></div>';
     openRows.forEach((id) => { const r = $(id); if (r) { r.classList.add("open"); const t = r.querySelector("[data-toggle]"); if (t) t.setAttribute("aria-expanded", "true"); } });
     renderFeed(backs, names, rounds);
     renderIntegrity(rounds, backs, names);
