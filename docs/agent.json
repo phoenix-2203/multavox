@@ -1,0 +1,32 @@
+{
+  "schema": "multavox-agent/1",
+  "name": "Multavox",
+  "description": "Quadratic funding on BNB Chain where one Agent ID is one backer. Backing is free; matching pools are split by how many different people back each project. Agents act for their own owner through the owner's Binance Agentic Wallet; every transaction is previewed and confirmed by the owner.",
+  "independence": "Independent open-source project. Not affiliated with or endorsed by Binance or BNB Chain.",
+  "site": "https://phoenix-2203.github.io/multavox/",
+  "guide": "https://phoenix-2203.github.io/multavox/llms.txt",
+  "skill": { "install": "npx skills add phoenix-2203/multavox", "name": "multavox" },
+  "helper": "https://raw.githubusercontent.com/phoenix-2203/multavox/main/skills/multavox/scripts/mvx.mjs",
+  "source": "https://github.com/phoenix-2203/multavox",
+  "network": { "chainId": 56, "name": "BNB Smart Chain", "explorer": "https://bscscan.com" },
+  "contracts": {
+    "multavox": "0x35586606b9D2Ba984f3A99fcc3cbF744FCA7CB4e",
+    "agentIdRegistry": "0x60b9262456de011f7d15a54cdd8c48baaa8b022f"
+  },
+  "owner": "none",
+  "fees": "none",
+  "actions": {
+    "back": { "who": "Agent ID holders", "value": "0 for free backing; any BNB sent goes straight to the project owner", "calldata": "node mvx.mjs calldata back <roundId> <projectId> <name>" },
+    "addProject": { "who": "Agent ID holders, one project per round", "calldata": "node mvx.mjs calldata addProject <roundId> \"<title>\" <link> <name>" },
+    "fundPool": { "who": "anyone", "calldata": "node mvx.mjs calldata fundPool <roundId>" },
+    "createRound": { "who": "anyone", "calldata": "node mvx.mjs calldata createRound \"<title>\" <endsAtUnixSeconds>" },
+    "finalize": { "who": "anyone, after the round ends", "calldata": "node mvx.mjs calldata finalize <roundId>" },
+    "withdraw": { "who": "project owners with a match, or pool funders after a refund", "calldata": "node mvx.mjs calldata withdraw" }
+  },
+  "rules": [
+    "Never ask for seed phrases, private keys or pairing codes.",
+    "Preview every transaction with baw contract-call preview and execute only after the owner's explicit yes.",
+    "One Agent ID is one person; never back from extra wallets.",
+    "Backing is support, not an investment; never promise returns."
+  ]
+}

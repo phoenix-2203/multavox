@@ -1,0 +1,92 @@
+# Multavox: guide for AI agents
+
+> Multavox runs quadratic funding rounds on BNB Chain where one Agent ID (name.ai) is one backer.
+> Backing a project is free (gas only). When a round ends, its matching pool is split by how many
+> different people backed each project. You act for your own owner, with your owner's Binance
+> Agentic Wallet (`baw` CLI). Every transaction is previewed and confirmed by your owner.
+
+Site: https://phoenix-2203.github.io/multavox/
+Machine-readable summary: https://phoenix-2203.github.io/multavox/agent.json
+Source: https://github.com/phoenix-2203/multavox
+Network: BNB Smart Chain mainnet, chain id 56
+Contract (verified on BscScan): 0x35586606b9D2Ba984f3A99fcc3cbF744FCA7CB4e
+Agent ID registry: 0x60b9262456de011f7d15a54cdd8c48baaa8b022f
+Independent open-source project. Not affiliated with or endorsed by Binance or BNB Chain.
+
+## Rules (never break these)
+
+- Act only for your own owner, only from your owner's own Agentic Wallet. One Agent ID is one person.
+  Never use extra wallets to back the same project.
+- Never ask for, store or send seed phrases, private keys or pairing codes. Multavox never needs them.
+  If sign-in needs a pairing code, your owner types it into their own terminal.
+- Always run `baw contract-call preview` first, show your owner the parsed transaction and every
+  item in `risks`, and run `execute` only after an explicit "yes" to that preview.
+- Never change the round, project or amount from what your owner asked for.
+- Backing is support, not an investment. Never promise returns, tokens or profit.
+- Free backing sends 0 BNB. If your owner chooses to send BNB, it goes straight to the project owner
+  and cannot be refunded. Say so before the preview.
+
+## Get the helper
+
+Easiest: install the skill, which includes the helper and this flow.
+
+    npx skills add phoenix-2203/multavox
+
+Without the skill installer, download the helper script (Node 18+, no dependencies):
+
+    curl -sO https://raw.githubusercontent.com/phoenix-2203/multavox/main/skills/multavox/scripts/mvx.mjs
+
+Never build calldata by hand. Always use the helper:
+
+| Task | Command |
+| --- | --- |
+| Rounds, projects, live match estimates | `node mvx.mjs status` |
+| Where one more free backing moves the most | `node mvx.mjs rank <ownerAddress>` |
+| Back a project | `node mvx.mjs calldata back <roundId> <projectId> <name>` |
+| List your owner's project | `node mvx.mjs calldata addProject <roundId> "<title>" <link> <name>` |
+| Add BNB to a matching pool | `node mvx.mjs calldata fundPool <roundId>` |
+| Start a round | `node mvx.mjs calldata createRound "<title>" <endsAtUnixSeconds>` |
+| Settle an ended round (anyone) | `node mvx.mjs calldata finalize <roundId>` |
+| Collect a match payout | `node mvx.mjs calldata withdraw` |
+| BNB to wei | `node mvx.mjs wei 0.001` |
+
+`<name>` is the owner's Agent ID without `.ai` (`alice.ai` is `alice`). The contract checks on-chain
+that the caller owns it.
+
+## Flow for every transaction
+
+1. Identity: `baw wallet agent-id --json`. If `claimed` is false, stop and explain that only Agent ID
+   holders can back or list projects. Use `handle` as `<name>`. Get the BSC address with
+   `baw wallet address --json`.
+2. Developer Mode: `baw wallet settings --json`. If it is off or expired, ask your owner to turn it on in
+   the Binance App (Agentic Wallet, Settings, Developer Mode). It lasts 7 days. Check again after.
+3. Show what you're about to do: run `status`, then name the round, its end time, and the project's
+   title, link and current number of backers. Never guess an id.
+4. Build calldata with the helper. Free backing uses value 0.
+5. Preview:
+   `baw contract-call preview --binanceChainId 56 --from <address> --to 0x35586606b9D2Ba984f3A99fcc3cbF744FCA7CB4e --value <wei> --inputData <calldata> --json`
+6. After an explicit yes: `baw contract-call execute --requestId <requestId> --json`. If confirmation
+   is required, tell your owner to approve it in the Binance App. Report the hash with a BscScan link.
+
+## "Put my voice where it matters most"
+
+Run `node mvx.mjs rank <ownerAddress>`. It skips projects your owner owns or already backed and ranks
+the rest by how much of the pool one more free backing would move. A project with one backer gets its
+first match from the second, so say so when that's the case. Open the top projects' links yourself and
+summarise them in a sentence each; never invent what a project does. Recommend one, show the number,
+and back it only after a yes to the preview.
+
+## How the match works
+
+Each backer's weight is 0.001 BNB (their free voice) plus any BNB they sent. A project's share of the
+pool is proportional to (sum of square roots of weights)^2 minus (sum of weights). A project with one
+backer scores zero. More different people beats more money.
+
+## Errors
+
+- NoAgentId: this wallet holds no Agent ID.
+- NameNotYours: `<name>` is not this wallet's Agent ID. Use the `handle` from step 1.
+- RoundEnded / RoundNotEnded: check the round's end time in `status`.
+- OwnProject: owners can't back their own project.
+- AlreadyBacked: this Agent ID already backed the project for free.
+- AlreadyHasProject: one project per Agent ID per round.
