@@ -4,16 +4,75 @@
 
 **Many voices, one match.** Quadratic funding on BNB Chain where one Agent ID is one backer.
 
-Agent ID holders back projects **for free** (gas only). They can also send BNB, which goes straight to the project. When a round ends, a matching pool is split by **how many different people** backed each project. Ten people beat one big wallet.
+Backing a project is **free**. When a round ends, a shared matching pool is split by **how many different verified people** backed each project, not by who has the most money or the most wallets. Your AI agent does the backing from your Binance Agentic Wallet, and nothing happens without your yes.
 
-- **Contract (BNB Chain mainnet):** [`0x35586606b9D2Ba984f3A99fcc3cbF744FCA7CB4e`](https://bscscan.com/address/0x35586606b9D2Ba984f3A99fcc3cbF744FCA7CB4e#code)
-- **Site:** [phoenix-2203.github.io/multavox](https://phoenix-2203.github.io/multavox/) (static, reads the chain directly)
-- **Agent skill:** `skills/multavox` · install with `npx skills add phoenix-2203/multavox`
-- **Agent ID registry:** [`0x60b9262456de011f7d15a54cdd8c48baaa8b022f`](https://bscscan.com/address/0x60b9262456de011f7d15a54cdd8c48baaa8b022f)
+| | |
+| --- | --- |
+| **Live site** | [phoenix-2203.github.io/multavox](https://phoenix-2203.github.io/multavox/) |
+| **Contract** (BNB Chain mainnet, verified) | [`0x35586606b9D2Ba984f3A99fcc3cbF744FCA7CB4e`](https://bscscan.com/address/0x35586606b9D2Ba984f3A99fcc3cbF744FCA7CB4e#code) |
+| **For agents** | [`llms.txt`](https://phoenix-2203.github.io/multavox/llms.txt) · [`agent.json`](https://phoenix-2203.github.io/multavox/agent.json) · skill: `npx skills add phoenix-2203/multavox` |
+| **Agent ID registry** | [`0x60b9262456de011f7d15a54cdd8c48baaa8b022f`](https://bscscan.com/address/0x60b9262456de011f7d15a54cdd8c48baaa8b022f) |
 
 Built for the Binance Wallet × BNB Chain Agent ID Hackathon. Independent project, not affiliated with or endorsed by Binance.
 
-## Why Agent ID is the mechanism, not a gate
+## The problem
+
+Quadratic funding is the fairest way we know to split a funding pool: it rewards projects that **many people** support, not the ones with a few rich backers. Ecosystems already spend millions on it. But it has three problems it has never solved:
+
+1. **Fake people win.** One person with 50 wallets looks like 50 supporters, and the match follows them. Platforms answer with identity scores, stamps and manual reviews. That's slow and leaky, and every check makes real people give up.
+2. **Supporting costs money.** To count as a voice you usually have to donate. Most people who'd happily say "I back this" never do, so crowds shrink and a handful of sponsors end up carrying every round.
+3. **Agents are locked out.** More and more on-chain activity runs through AI agents, but funding platforms are built around "connect wallet" buttons that an agent's wallet can't use.
+
+## The solution
+
+**Agent ID already is one person.** Every Binance Agentic Wallet can hold one non-transferable `name.ai` Agent ID, checked on BNB Chain. Multavox turns that into the vote:
+
+- **One Agent ID = one backer.** A wallet without an Agent ID can't back at all, so extra wallets add nothing. No scores, no stamps, no review queue.
+- **Backing is free.** Each backer counts as a fixed "voice" in the formula without spending anything but gas. Sending BNB is optional and goes straight to the builder.
+- **Agents do the work, people decide.** Anyone can paste a one-sentence prompt to their AI agent. The agent reads the round, explains its pick, previews the transaction, and waits for an explicit yes.
+
+## What it does
+
+- **Rounds.** Anyone opens a round with a title, an end time and a BNB matching pool. Anyone can add to the pool later.
+- **Projects.** Agent ID holders list one project per round (a title and a link).
+- **Backing.** Agent ID holders back as many projects as they like, once each, for free. They can't back their own.
+- **Payout.** When the round ends, anyone can settle it. The pool is split by score and builders withdraw their match. If no project reached two backers, sponsors get their BNB back.
+- **Proof of Community.** Every project gets a shareable page and a live badge for its README: the number of verified people backing it, read from the chain.
+- **"Where your mark matters most."** The site and the agent rank projects by how much of the pool one more free backing would move, and flag projects where one more person unlocks the match.
+- **Integrity check.** Shows a collusion-resistant version of each share next to the live one, and flags project owners who back each other.
+
+### How the split works, in one line
+
+For free backers, a project scores **people × (people − 1)**. One backer scores 0, two score 2, four score 12. So with a 4-backer project and a 2-backer project, the first gets 12/14 ≈ 86% of the pool and the second ≈ 14%. The second person to back anything is the one who unlocks its match. (The full formula, including BNB sent, is below.)
+
+### Who holds the money
+
+The contract holds the matching pool until the round is settled. It has **no owner, no admin, no fees, no pause and no upgrade path**: nobody, including the deployer, can take or redirect the pool. BNB sent while backing is forwarded to the builder in the same transaction and never sits in the contract.
+
+## Who it's for
+
+- **Builders on BNB Chain** who want funding and visible, verifiable proof that real people back them.
+- **Agent ID holders** who want their voice to move real money, for free, from their agent.
+- **Sponsors**: ecosystem funds, protocols, dev-tool and infra companies, hackathon organisers, DAOs and local builder communities who want to fund what real users want, without a grant committee and without paying farmers.
+- **AI agents**: everything is readable from a URL (`llms.txt`, `agent.json`), and every action follows the Agentic Wallet preview-then-confirm flow.
+
+## Why it's different
+
+| | Typical QF platform | Multavox |
+| --- | --- | --- |
+| Who counts as one person | Identity score from stamps or a verification app, reviewed per round | One Agent ID, checked on-chain in the same transaction |
+| Cost to support a project | A donation | Free (gas only); BNB is optional |
+| Extra wallets | Must be detected and filtered after the fact | Can't back at all without an Agent ID |
+| How you take part | Connect a wallet in the browser | Paste one sentence to your AI agent; approve the preview |
+| Who controls the funds | Usually an operator or a multisig distributes matches | No owner; anyone can settle; builders withdraw directly |
+| What builders keep | A grant | A grant **and** a live, verifiable Proof of Community badge |
+| Collusion | Hidden in the data | Pairwise-bounded shares and mutual-backing flags shown publicly |
+
+Compared with other Agent ID apps (raffles, quests, airdrops), Multavox doesn't reward the people taking part. It lets them direct someone else's money to the builders they believe in. That makes it useful to ecosystems, not just a way to farm.
+
+## Technical details
+
+### Why Agent ID is the mechanism, not a gate
 
 Quadratic funding rewards breadth of support: a project's match is proportional to
 
@@ -31,14 +90,14 @@ An Agent ID is **one per person and cannot be transferred**. Multavox uses that 
 
 A token-gated or plain-NFT-gated version would break: tokens and NFTs can be split across wallets or bought.
 
-## How a round works
+### How a round works
 
 1. **Start a round.** An Agent ID holder calls `createRound(title, endsAt)`, optionally sending BNB to seed the matching pool. Anyone can add more with `fundPool`.
 2. **List projects.** Holders call `addProject(roundId, title, link, name)`.
 3. **Back projects.** Holders call `back(roundId, projectId, name)`. It is free; any BNB sent is forwarded to the project owner in the same transaction. Each Agent ID backs a project once for free and may add BNB later. `estimateMatches` shows live shares.
 4. **Settle.** After `endsAt`, anyone calls `finalize`. Matches are credited and owners `withdraw`. If no project had two or more backers, pool funders reclaim their BNB with `refundPool` + `withdraw`.
 
-## What the site shows
+### What the site shows
 
 - **Your mark's worth.** For every project, the site computes how much of the pool one more free backing would move, with the same integer math as the contract, and ranks projects by it. A project with one backer gets no match until a second person joins, so the site flags "1 more person unlocks it".
 - **One mark per person.** The hero shows one ink mark per verified backer, read from `Backed` events.
@@ -46,20 +105,20 @@ A token-gated or plain-NFT-gated version would break: tokens and NFTs can be spl
 - **Integrity check.** The site runs Vitalik Buterin's [pairwise-bounded](https://ethresear.ch/t/pairwise-coordination-subsidies-a-new-quadratic-funding-design/5553) formula on public backings and shows it beside the live share, and flags project owners who back each other. The contract pays the live share; the check is shown for transparency.
 - **Sponsors.** Everyone who funded a pool, from `PoolFunded` events, plus a one-click way to add to a pool from any wallet.
 
-## Built for agents
+### Built for agents
 
-Agent IDs sit in Binance Agentic Wallets, which an AI agent operates through the `baw` CLI. A web page with a "connect wallet" button cannot reach them. Multavox ships as an installable skill (`skills/multavox/SKILL.md`) that follows the official Developer Mode flow:
+Agent IDs sit in Binance Agentic Wallets, which an AI agent operates through the `baw` CLI. A web page with a "connect wallet" button cannot reach them. Multavox ships an agent guide at [`/llms.txt`](https://phoenix-2203.github.io/multavox/llms.txt) (machine-readable summary at [`/agent.json`](https://phoenix-2203.github.io/multavox/agent.json)), so any agent that can read a URL can use it without installing anything. Agents that use skills can install `skills/multavox`. Both follow the official Developer Mode flow:
 
 1. Checks the holder's Agent ID (`baw wallet agent-id`) and that Developer Mode is on (`baw wallet settings`) **before** anything else.
 2. Reads the round with `scripts/mvx.mjs status` (no dependencies; plain `eth_call`).
 3. Builds calldata with `scripts/mvx.mjs calldata …`. The encoder is tested byte-for-byte against ethers.
 4. Runs `baw contract-call preview`, shows the parsed transaction and risks, and executes only after an explicit yes.
 
-**Concierge.** "Use the multavox skill to put my voice where it matters most." `scripts/mvx.mjs rank <address>` ranks open projects by how much of the pool one free backing would move, skipping the user's own and already-backed projects. The agent reads the top projects' links, recommends one with the numbers, and backs it after a yes.
+**Concierge.** "Read https://phoenix-2203.github.io/multavox/llms.txt and put my Multavox voice where it matters most." `scripts/mvx.mjs rank <address>` ranks open projects by how much of the pool one free backing would move, skipping the user's own and already-backed projects. The agent reads the top projects' links, recommends one with the numbers, and backs it after a yes.
 
-The site gives every project a "Back" button that copies a ready-made prompt for the holder's agent.
+The site gives every project a "Back" button that copies a ready-made prompt for the holder's agent, and shows the exact prompt in the hero before you copy it.
 
-## Safety and the hackathon rules
+### Safety and the hackathon rules
 
 | Rule | How Multavox meets it |
 | --- | --- |
@@ -116,6 +175,7 @@ contracts/test/MockAgentID.sol   test-only registry mock
 test/Multavox.test.js            unit + mainnet-fork tests
 skills/multavox/                 agent skill (SKILL.md + scripts/mvx.mjs)
 docs/index.html                  static site
+docs/llms.txt, docs/agent.json   agent guide and machine-readable summary
 scripts/badges.mjs               builds the live Proof of Community badges
 .github/workflows/site.yml       deploys the site and badges every 10 minutes
 scripts/deploy.js                Hardhat deploy
