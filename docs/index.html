@@ -123,6 +123,13 @@
   .console-status.ok { color: var(--violet-deep); }
   .console-status.bad { color: var(--amber-ink); }
   @media (max-width: 600px) { .field-row, .check div { grid-template-columns: 1fr; gap: 6px; } }
+  .start-form { display: grid; gap: 12px; margin-top: 14px; }
+  .start-form .field-row { grid-template-columns: 96px 1fr; }
+  .start-form pre.code { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+  #start-cmd { word-break: break-all; }
+  #sponsor .duo { align-items: start; }
+  .start-form .btn { justify-self: start; }
+  .out-label { margin: 6px 0 0; font-size: 13px; color: var(--muted); }
   .get-backed { display: grid; grid-template-columns: 1fr 1.2fr; gap: 28px; margin-top: 28px; padding: 24px; border: 1px solid var(--line); border-radius: var(--radius-l); background: var(--surface); }
   .get-backed h3 { margin: 0 0 8px; font-size: 20px; font-weight: 600; letter-spacing: -0.025em; }
   .get-backed p { margin: 0; color: var(--muted); }
@@ -402,9 +409,20 @@
         </div>
         <div class="panel">
           <h3>Start a round</h3>
-          <p class="sub">Name it, choose when it ends, and optionally seed the pool. Needs an Agent ID. People can list as soon as it's live.</p>
-          <pre class="code" id="start-prompt">Read https://multavox.vercel.app/llms.txt and start a Multavox round for me, using my Agentic Wallet. Ask me what to name it, when it should end, and how much BNB to put in its matching pool. Show me the preview and ask me before every transaction.</pre>
-          <button class="btn ghost small" type="button" data-copy="start-prompt">Copy prompt</button>
+          <p class="sub">Needs an Agent ID, so your agent sends it from your Agentic Wallet. Fill this in and copy the prompt or the exact command.</p>
+          <div class="start-form">
+            <label class="field-row"><span>Name</span><input id="st-name" maxlength="64" autocomplete="off" value="My community round" aria-describedby="st-msg" /></label>
+            <label class="field-row"><span>Ends</span><input id="st-end" type="datetime-local" /></label>
+            <label class="field-row"><span>Pool</span><span class="amt"><input id="st-pool" inputmode="decimal" autocomplete="off" value="0.01" /><b>BNB</b></span></label>
+            <label class="field-row"><span>Your wallet</span><input id="st-from" autocomplete="off" spellcheck="false" placeholder="Agentic Wallet address, optional" /></label>
+            <p class="console-status" id="st-msg" role="status" aria-live="polite"></p>
+            <p class="out-label">For your agent</p>
+            <pre class="code" id="start-prompt">Read https://multavox.vercel.app/llms.txt and start a Multavox round for me, using my Agentic Wallet. Ask me what to name it, when it should end, and how much BNB to put in its matching pool. Show me the preview and ask me before every transaction.</pre>
+            <button class="btn ghost small" type="button" data-copy="start-prompt">Copy prompt</button>
+            <p class="out-label">Or run it yourself (preview first; nothing is sent)</p>
+            <pre class="code" id="start-cmd">Fill in the form to build the command.</pre>
+            <button class="btn ghost small" type="button" data-copy="start-cmd" id="start-cmd-btn">Copy command</button>
+          </div>
         </div>
       </div>
     </section>
@@ -874,6 +892,54 @@ async function fundPool() {
     delete btn.dataset.busy; updateFund();
   }
 }
+/* ------------------------------------------------------------------ start a round: build the prompt and the exact command */
+function encodeCreateRound(title, endsAt) {
+  const bytes = new TextEncoder().encode(title);
+  const hex = [...bytes].map((b) => b.toString(16).padStart(2, "0")).join("");
+  const word = (h) => h.padStart(64, "0");
+  return "0xe4d3c852" + word("40") + word(BigInt(endsAt).toString(16)) + word(bytes.length.toString(16)) + hex.padEnd(Math.ceil(hex.length / 64) * 64, "0");
+}
+function localInputValue(d) {
+  const z = (n) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}T${z(d.getHours())}:${z(d.getMinutes())}`;
+}
+(function initStart() {
+  const d = new Date(Date.now() + 24 * 3600 * 1000); d.setMinutes(0, 0, 0);
+  $("st-end").value = localInputValue(d);
+})();
+function updateStart() {
+  const name = $("st-name").value.trim();
+  const endsAt = Math.floor(new Date($("st-end").value).getTime() / 1000);
+  const poolStr = $("st-pool").value.trim();
+  const pool = poolStr === "" || poolStr === "0" ? 0n : toWei(poolStr);
+  const from = $("st-from").value.trim();
+  const now = Date.now() / 1000;
+  let err = "";
+  if (!/^[a-zA-Z0-9 _.!?,-]{1,64}$/.test(name)) err = "Name: 1-64 characters, letters, numbers, spaces and - _ . ! ? , only.";
+  else if (/binance/i.test(name)) err = "Leave \"Binance\" out of the name, so the round can't look official.";
+  else if (!endsAt) err = "Pick when the round ends.";
+  else if (endsAt < now + 3600 + 300) err = "The end must be at least an hour from now (add a few minutes for confirmation).";
+  else if (endsAt > now + 60 * 86400 - 300) err = "The end must be within 60 days.";
+  else if (pool === null) err = "Pool: an amount like 0.01, or 0 for none.";
+  else if (from && !/^0x[0-9a-fA-F]{40}$/.test(from)) err = "Wallet: a 0x address with 40 hex characters, or leave it blank.";
+  const msg = $("st-msg");
+  if (err) {
+    msg.className = "console-status bad"; msg.textContent = err;
+    $("start-cmd").textContent = "Fix the form to build the command."; $("start-cmd-btn").disabled = true;
+    return;
+  }
+  const endLocal = new Date(endsAt * 1000).toLocaleString([], { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+  const endUtc = new Date(endsAt * 1000).toISOString().replace(".000Z", " UTC").replace("T", " ");
+  msg.className = "console-status";
+  msg.textContent = `Ends ${endLocal} your time (${endUtc}, unix ${endsAt}). Name and end time can't be changed later.${pool ? " The pool only comes back if no listing reaches 2 backers." : ""}`;
+  const poolText = pool ? `put ${bnb(pool, 6)} BNB in its matching pool` : "leave its matching pool empty for now";
+  $("start-prompt").textContent = `Read ${GUIDE} and start a Multavox round using my Agentic Wallet. Name it "${name}", end it at ${endUtc} (unix ${endsAt}), and ${poolText}. Show me the preview and ask me before every transaction.`;
+  $("start-cmd").textContent = `baw contract-call preview --binanceChainId 56 --from ${from || "<YOUR_AGENTIC_WALLET_ADDRESS>"} --to ${CONTRACT} --value ${(pool || 0n).toString()} --inputData ${encodeCreateRound(name, endsAt)} --json`;
+  $("start-cmd-btn").disabled = false;
+}
+["st-name", "st-end", "st-pool", "st-from"].forEach((id) => $(id).addEventListener("input", updateStart));
+updateStart();
+
 $("fund-round").addEventListener("change", updateFund);
 $("fund-amt").addEventListener("input", updateFund);
 $("fund-go").addEventListener("click", fundPool);
