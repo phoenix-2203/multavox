@@ -32,6 +32,27 @@ Independent open-source project. Not affiliated with or endorsed by Binance or B
     round is settled. It's split among listings by the formula, or, if no listing reached 2 backers,
     each funder can reclaim exactly what they put in (see "After a round ends").
 
+## Before anything: connect to your owner's Agentic Wallet
+
+You need Binance's official Agentic Wallet skill, which gives you the `baw` CLI. If `baw` isn't available:
+
+1. Check Node.js 18 or newer (`node -v`).
+2. Install the skill: `npx skills add binance/binance-skills-hub/skills/binance-web3/binance-agentic-wallet`.
+   The `baw` CLI installs itself on first use.
+3. Sign your owner in through the skill's sign-in flow. It gives a sign-in link: on a phone it opens the
+   Binance App; on a computer your owner scans its QR code with the Binance App and confirms there.
+   If the flow shows a pairing code, your owner types it into their own terminal or the Binance App.
+   Never ask for it in chat and never store it.
+4. Your owner needs an MPC Wallet in the Binance App first; the first sign-in walks them through creating
+   the Agentic Wallet. They claim their Agent ID in the app (Web3 wallet, Agent ID).
+5. Developer Mode must be on for contract calls (Binance App, Agentic Wallet, Settings, Developer Mode).
+
+Official guide: https://developers.binance.com/en/docs/products/agentic-wallet/quickstart/install-agentic-wallet
+
+If you can't run terminal commands (a chat-only assistant), say so, and give your owner the exact `baw`
+commands to run themselves. Never build calldata by hand in that case either: use the selectors below and
+tell your owner to compare the preview.
+
 ## Get the helper
 
 Easiest: install the skill, which includes the helper and this flow.
