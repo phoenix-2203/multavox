@@ -8,7 +8,7 @@ const ZERO = "0x0000000000000000000000000000000000000000";
 function setAddress(addr, repo) {
   if (!/^0x[0-9a-fA-F]{40}$/.test(addr || "")) throw new Error("Give the contract address, e.g. 0xAbc...");
   const root = path.join(__dirname, "..");
-  const files = ["site/index.html", "skills/multavox/scripts/mvx.mjs", "README.md"];
+  const files = ["docs/index.html", "skills/multavox/scripts/mvx.mjs", "README.md"];
   for (const f of files) {
     const p = path.join(root, f);
     let s = fs.readFileSync(p, "utf8");

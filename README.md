@@ -5,7 +5,7 @@
 Agent ID holders back projects **for free** (gas only). They can also send BNB, which goes straight to the project. When a round ends, a matching pool is split by **how many different people** backed each project. Ten people beat one big wallet.
 
 - **Contract (BNB Chain mainnet):** [`0x35586606b9D2Ba984f3A99fcc3cbF744FCA7CB4e`](https://bscscan.com/address/0x35586606b9D2Ba984f3A99fcc3cbF744FCA7CB4e#code)
-- **Site:** `site/index.html` (static, reads the chain directly)
+- **Site:** `docs/index.html` (static, reads the chain directly)
 - **Agent skill:** `skills/multavox` · install with `npx skills add phoenix-2203/multavox`
 - **Agent ID registry:** [`0x60b9262456de011f7d15a54cdd8c48baaa8b022f`](https://bscscan.com/address/0x60b9262456de011f7d15a54cdd8c48baaa8b022f)
 
@@ -94,7 +94,7 @@ ETHERSCAN_API_KEY=... npx hardhat verify --network bsc <contractAddress> 0x60b92
 
 Keep the private key in your shell only. Never commit it.
 
-**Publish the site.** Push the repo to GitHub, then Settings → Pages → deploy from the `main` branch, `/site` folder (or copy `site/index.html` to any static host).
+**Publish the site.** Settings → Pages → Source "Deploy from a branch" → branch `main`, folder `/docs`. The site goes live at https://phoenix-2203.github.io/multavox/
 
 ## Repository
 
@@ -103,7 +103,7 @@ contracts/Multavox.sol           the contract
 contracts/test/MockAgentID.sol   test-only registry mock
 test/Multavox.test.js            unit + mainnet-fork tests
 skills/multavox/                 agent skill (SKILL.md + scripts/mvx.mjs)
-site/index.html                  static site
+docs/index.html                  static site
 scripts/deploy.js                Hardhat deploy
 scripts/set-address.js           writes the deployed address everywhere
 Multavox.flat.sol                single-file source for Remix / BscScan
