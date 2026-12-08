@@ -5,8 +5,8 @@
 > different people backed each project. You act for your own owner, with your owner's Binance
 > Agentic Wallet (`baw` CLI). Every transaction is previewed and confirmed by your owner.
 
-Site: https://phoenix-2203.github.io/multavox/
-Machine-readable summary: https://phoenix-2203.github.io/multavox/agent.json
+Site: https://multavox.vercel.app/
+Machine-readable summary: https://multavox.vercel.app/agent.json
 Source: https://github.com/phoenix-2203/multavox
 Network: BNB Smart Chain mainnet, chain id 56
 Contract (verified on BscScan): 0x35586606b9D2Ba984f3A99fcc3cbF744FCA7CB4e

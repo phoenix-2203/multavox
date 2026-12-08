@@ -260,7 +260,7 @@
         <p class="setup-note">First time? Turn on Developer Mode once in the Binance App. It lasts 7 days.</p>
         <figure class="hero-prompt">
           <figcaption id="hero-prompt-label">What your agent gets</figcaption>
-          <pre class="code" id="hero-prompt">Read https://phoenix-2203.github.io/multavox/llms.txt and put my Multavox voice where it matters most, using my Agentic Wallet. Explain your pick, show me the preview, and ask me before every transaction.</pre>
+          <pre class="code" id="hero-prompt">Read https://multavox.vercel.app/llms.txt and put my Multavox voice where it matters most, using my Agentic Wallet. Explain your pick, show me the preview, and ask me before every transaction.</pre>
         </figure>
       </div>
       <div class="hero-side">
@@ -294,7 +294,7 @@
           <p>List a project, an idea or yourself: a title and a link. A repo or site for a project, an X post explaining an idea, or your X profile if it's you. One listing per Agent ID per round. You can't back yourself, so bring two people to unlock your share.</p>
         </div>
         <div>
-          <pre class="code" id="list-prompt">Read https://phoenix-2203.github.io/multavox/llms.txt and list me in Multavox round 0 ("Agent ID Builders Round"), using my Agentic Wallet. Ask me whether it's a project, an idea or myself, plus a title and a link, then show me the preview, and ask me before every transaction.</pre>
+          <pre class="code" id="list-prompt">Read https://multavox.vercel.app/llms.txt and list me in Multavox round 0 ("Agent ID Builders Round"), using my Agentic Wallet. Ask me whether it's a project, an idea or myself, plus a title and a link, then show me the preview, and ask me before every transaction.</pre>
           <button class="btn ghost small" type="button" data-copy="list-prompt">Copy the prompt to list</button>
         </div>
       </div>
@@ -335,7 +335,7 @@
         <div class="step">
           <div class="n" aria-hidden="true">3</div>
           <h3>Ask your agent</h3>
-          <pre class="code" id="concierge-prompt">Read https://phoenix-2203.github.io/multavox/llms.txt and put my Multavox voice where it matters most, using my Agentic Wallet. Explain your pick, show me the preview, and ask me before every transaction.</pre>
+          <pre class="code" id="concierge-prompt">Read https://multavox.vercel.app/llms.txt and put my Multavox voice where it matters most, using my Agentic Wallet. Explain your pick, show me the preview, and ask me before every transaction.</pre>
           <button class="btn ghost small" type="button" data-copy="concierge-prompt">Copy prompt</button>
         </div>
       </div>
@@ -364,7 +364,7 @@
         <div class="panel">
           <h3>Start a round</h3>
           <p class="sub">Pick a title and an end time, optionally seed the pool. Projects can list as soon as it's live.</p>
-          <pre class="code" id="start-prompt">Read https://phoenix-2203.github.io/multavox/llms.txt and start a Multavox round titled "My community round" ending in 3 days, using my Agentic Wallet. Show me the preview and ask me before every transaction.</pre>
+          <pre class="code" id="start-prompt">Read https://multavox.vercel.app/llms.txt and start a Multavox round titled "My community round" ending in 3 days, using my Agentic Wallet. Show me the preview and ask me before every transaction.</pre>
           <button class="btn ghost small" type="button" data-copy="start-prompt">Copy prompt</button>
         </div>
       </div>
@@ -389,7 +389,8 @@
 /* ------------------------------------------------------------------ config */
 let CONTRACT = "0x35586606b9D2Ba984f3A99fcc3cbF744FCA7CB4e";
 let DEPLOY_BLOCK = 138119917;
-const SITE = "https://phoenix-2203.github.io/multavox/";
+const SITE = "https://multavox.vercel.app/";
+const BADGES = "https://phoenix-2203.github.io/multavox/badges/"; // rebuilt every 10 minutes by the Site workflow
 const GUIDE = SITE + "llms.txt";
 const ASK = "show me the preview, and ask me before every transaction.";
 const REPO_SLUG = "phoenix-2203/multavox";
@@ -585,7 +586,7 @@ function renderRound(round, backs, names, bounded) {
     else if (p.backers === 0) moves = `<b>Be first</b>It needs two people before any match<span class="unlock">2 people unlock it</span>`;
     else if (p.backers === 1) moves = `<b class="num">${pct(v, round.pool)}% of the pool</b>moves with your mark<span class="unlock">1 more person unlocks it</span>`;
     else moves = `<b class="num">${pct(v, round.pool)}% of the pool</b>moves with your mark`;
-    const badge = `[![Backed on Multavox](${SITE}badges/r${round.id}-p${p.id}.svg)](${SITE}?round=${round.id}&project=${p.id})`;
+    const badge = `[![Backed on Multavox](${BADGES}r${round.id}-p${p.id}.svg)](${SITE}?round=${round.id}&project=${p.id})`;
     const share_post = `${backersOf.length} verified ${backersOf.length === 1 ? "person backs" : "people back"} ${p.title} on Multavox, one Agent ID each. Add your mark for free: ${SITE}?round=${round.id}&project=${p.id} #BinanceWalletHackathon #AgenticWallet`;
     const focus = String(p.id) === focusProject && (focusRound === null || String(round.id) === focusRound);
     return `<div class="row ${focus ? "open" : ""}" id="r${round.id}-p${p.id}">

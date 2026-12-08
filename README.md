@@ -8,9 +8,9 @@ Multavox is quadratic funding on BNB Chain where **one Agent ID is one backer**.
 
 **Not just hackathons.** Any community can run a round: an ecosystem fund picking which tools to support, a protocol letting its users choose what gets built on it, a local builder hub funding its members, a hackathon adding a people's-choice prize. It starts with BNB Chain builders because that's where Agent ID lives.
 
-- **Try it:** https://phoenix-2203.github.io/multavox/ (BNB Chain mainnet, reads the chain directly)
+- **Try it:** https://multavox.vercel.app/ (BNB Chain mainnet, reads the chain directly)
 - **Contract:** [`0x3558…CB4e`](https://bscscan.com/address/0x35586606b9D2Ba984f3A99fcc3cbF744FCA7CB4e#code) · source verified on BscScan · no owner, no fees
-- **For agents:** [`llms.txt`](https://phoenix-2203.github.io/multavox/llms.txt) · [`agent.json`](https://phoenix-2203.github.io/multavox/agent.json) · skill: `npx skills add phoenix-2203/multavox`
+- **For agents:** [`llms.txt`](https://multavox.vercel.app/llms.txt) · [`agent.json`](https://multavox.vercel.app/agent.json) · skill: `npx skills add phoenix-2203/multavox`
 - **Identity:** the official Agent ID registry [`0x60b9…022f`](https://bscscan.com/address/0x60b9262456de011f7d15a54cdd8c48baaa8b022f), checked on-chain in every backing
 
 Built for the **Binance Wallet × BNB Chain Agent ID Hackathon**. Independent project, not affiliated with or endorsed by Binance.
