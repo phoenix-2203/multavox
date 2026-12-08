@@ -564,16 +564,20 @@ async function readRound(id) {
 }
 
 async function readLogs() {
+  // Only blocks we haven't read yet: the first visit reads the history, later refreshes just the new blocks.
   const latest = Number(await rpc("eth_blockNumber", [], LOG_RPCS));
+  const cache = readLogs.cache || { to: DEPLOY_BLOCK - 1, logs: [] };
   const CHUNK = 10000;
   const ranges = [];
-  for (let from = DEPLOY_BLOCK; from <= latest; from += CHUNK) ranges.push([from, Math.min(latest, from + CHUNK - 1)]);
-  const out = [];
-  for (let i = 0; i < ranges.length; i += 4) {
+  for (let from = cache.to + 1; from <= latest; from += CHUNK) ranges.push([from, Math.min(latest, from + CHUNK - 1)]);
+  const out = cache.logs.slice();
+  let failed = false;
+  for (let i = 0; i < ranges.length; i += 8) {
     const batch = await Promise.all(ranges.slice(i, i + 4).map(([a, b]) =>
-      rpc("eth_getLogs", [{ address: CONTRACT, fromBlock: "0x" + a.toString(16), toBlock: "0x" + b.toString(16), topics: [[TOPIC.backed, TOPIC.funded, TOPIC.verified]] }], LOG_RPCS).catch(() => [])));
+      rpc("eth_getLogs", [{ address: CONTRACT, fromBlock: "0x" + a.toString(16), toBlock: "0x" + b.toString(16), topics: [[TOPIC.backed, TOPIC.funded, TOPIC.verified]] }], LOG_RPCS).catch(() => { failed = true; return []; })));
     batch.forEach((l) => out.push(...l));
   }
+  if (!failed) readLogs.cache = { to: latest, logs: out }; // a failed chunk is retried in full next time
   return { latest, logs: out };
 }
 
@@ -731,6 +735,15 @@ function renderRound(round, backs, names, bounded) {
     </div>
     <div class="ledger">${body || `<div class="empty">Nothing listed yet. Be the first: list a project, an idea or yourself with the prompt below.</div>`}</div>
   </div>`;
+}
+
+// Older rounds with nothing listed collapse to one line, so everyone lands in the newest open round.
+function roundsHtml(rounds, backs, names) {
+  if (!rounds.length) return '<div class="ledger"><div class="empty">No rounds yet.</div></div>';
+  const lead = rounds.find((r) => !r.finalized && Date.now() / 1000 < r.endsAt) || rounds[0];
+  const quiet = rounds.filter((r) => r !== lead && r.projects.length === 0);
+  return rounds.filter((r) => !quiet.includes(r)).map((r) => renderRound(r, backs, names)).join("") +
+    (quiet.length ? `<p class="quiet-rounds">${quiet.map((r) => `Round ${r.id}, ${esc(r.title)}, has no listings`).join("; ")}. ${lead ? `List and back in ${esc(lead.title)} above.` : ""}</p>` : "");
 }
 
 function listPrompt(r) {
@@ -1050,6 +1063,8 @@ async function load() {
     const ids = [...Array(count).keys()].reverse().slice(0, 4);
     const rounds = [];
     for (const id of ids) rounds.push(await readRound(id));
+    // First visit: draw the listings now, so the page doesn't grow when the backing history arrives.
+    if (!load.sig && !load.early) { load.early = true; $("rounds").innerHTML = roundsHtml(rounds, [], {}); renderWorth(rounds); }
     let backs = [], funds = [], names = {};
     try { ({ backs, funds, names } = parseLogs((await readLogs()).logs)); } catch (e) { /* events are optional */ }
     const sig = JSON.stringify([rounds, backs.length, funds.length, Object.keys(names).length, Math.floor(Date.now() / 60000)], (k, v) => (typeof v === "bigint" ? v.toString() : v));
@@ -1058,13 +1073,7 @@ async function load() {
     const openRows = [...document.querySelectorAll(".row.open")].map((r) => r.id);
     renderWorth(rounds);
     renderField(backs, names);
-    // Older rounds with nothing listed collapse to one line, so everyone lands in the newest open round.
-    const lead = rounds.find((r) => !r.finalized && Date.now() / 1000 < r.endsAt) || rounds[0];
-    const quiet = rounds.filter((r) => r !== lead && r.projects.length === 0);
-    $("rounds").innerHTML = rounds.length
-      ? rounds.filter((r) => !quiet.includes(r)).map((r) => renderRound(r, backs, names)).join("") +
-        (quiet.length ? `<p class="quiet-rounds">${quiet.map((r) => `Round ${r.id}, ${esc(r.title)}, has no listings`).join("; ")}. ${lead ? `List and back in ${esc(lead.title)} above.` : ""}</p>` : "")
-      : '<div class="ledger"><div class="empty">No rounds yet.</div></div>';
+    $("rounds").innerHTML = roundsHtml(rounds, backs, names);
     openRows.forEach((id) => { const r = $(id); if (r) { r.classList.add("open"); const t = r.querySelector("[data-toggle]"); if (t) t.setAttribute("aria-expanded", "true"); } });
     renderFeed(backs, names, rounds);
     renderIntegrity(rounds, backs, names);
