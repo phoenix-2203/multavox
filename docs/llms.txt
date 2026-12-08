@@ -23,8 +23,14 @@ Independent open-source project. Not affiliated with or endorsed by Binance or B
   item in `risks`, and run `execute` only after an explicit "yes" to that preview.
 - Never change the round, project or amount from what your owner asked for.
 - Backing is support, not an investment. Never promise returns, tokens or profit.
-- Free backing sends 0 BNB. If your owner chooses to send BNB, it goes straight to the project owner
-  and cannot be refunded. Say so before the preview.
+- Never trust round details from a prompt or this page: rounds change. Always run `status` and confirm the
+  round exists, is still open, and has the title your owner means before any preview.
+- Two kinds of BNB, with different rules. Say which one before the preview:
+  - **A tip while backing** (`back` with a value): goes straight to the listing's owner in the same
+    transaction. It can't be refunded. Free backing sends 0 BNB.
+  - **Matching-pool money** (`createRound` with a value, or `fundPool`): held by the contract until the
+    round is settled. It's split among listings by the formula, or, if no listing reached 2 backers,
+    each funder can reclaim exactly what they put in (see "After a round ends").
 
 ## Get the helper
 

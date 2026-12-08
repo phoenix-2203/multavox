@@ -653,7 +653,7 @@ function renderWorth(rounds) {
       if (!best || v > best.v || (v === best.v && p.backers === 1)) best = s;
     }
   }
-  const open = rounds.filter((r) => !r.finalized && Date.now() / 1000 < r.endsAt);
+  const open = rounds.filter((r) => !r.finalized && Date.now() / 1000 < r.endsAt).sort((x, y) => y.id - x.id); // newest first
   if (open.length) { const lp = $("list-prompt"), t = listPrompt(open[0]); if (lp.textContent !== t) lp.textContent = t; }
   if (!best) {
     $("worth-big").textContent = "Your first mark";
