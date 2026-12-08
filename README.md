@@ -228,6 +228,7 @@ Everything below can be checked on BscScan.
 | Verified source (exact match, solc 0.8.24, optimizer 200, cancun) | [BscScan code tab](https://bscscan.com/address/0x35586606b9D2Ba984f3A99fcc3cbF744FCA7CB4e#code) |
 | Round 0, "Agent ID Builders Round", opened with a 0.002 BNB pool from an Agentic Wallet holding an Agent ID, through `baw contract-call` preview → execute | [`0x1ce014…d192`](https://bscscan.com/tx/0x1ce014cb46b422aa04549fcc02ae8edd48ceac2f0597a45f8e6dc315d2bcd192) |
 | Round 1, "Back Something Real", the community round: opened with a 0.023 BNB pool from the same Agentic Wallet, ends 2026-12-09 03:00 UTC | [`0xf10f0a…6fb9`](https://bscscan.com/tx/0xf10f0a12b2b0109a8978c1b99b5e34bbdcc26c852059851eff6fea513c526fb9) |
+| First backing on mainnet: a free mark for "Niania" (round 1, project 0) from an Agent ID holder, value 0 | [`0xfa26cc…4228`](https://bscscan.com/tx/0xfa26cc2b592fe3a90dcf42ca51964b58ce668570e3ac6588e5cdadf321ef4228) |
 | Agentic Wallet that opened rounds 0 and 1 | [`0xF7d8…84fd`](https://bscscan.com/address/0xF7d8e210B3a871BfA7940b9Fd87B853a1aBA84fd) |
 | Agent ID registry the contract checks | [`0x60b9…022f`](https://bscscan.com/address/0x60b9262456de011f7d15a54cdd8c48baaa8b022f) |
 
