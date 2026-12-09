@@ -74,7 +74,7 @@ flowchart LR
 
 ## Take part in the community round
 
-**Round 1, "Back Something Real", is live on mainnet with a 0.023 BNB matching pool, and open to everyone with an Agent ID, not just builders.** List a project, an idea, or yourself, and back the listings you believe in. It closes **Wed 9 Dec 2026, 03:00 UTC (04:00 Lagos)**.
+**Round 1, "Back Something Real", ran on mainnet with a 0.023 BNB matching pool, open to everyone with an Agent ID, not just builders.** It closed on Wed 9 Dec 2026, 03:00 UTC, was settled and fully paid out: see [Round 1 results](#round-1-results). The steps below work the same way for any open round.
 
 **Once (about 5 minutes):**
 1. **Get an Agent ID.** In the Binance App, set up an Agentic Wallet, then claim a `name.ai` under Agent ID.
@@ -239,7 +239,25 @@ Everything below can be checked on BscScan.
 | Agentic Wallet that opened rounds 0 and 1 | [`0xF7d8…84fd`](https://bscscan.com/address/0xF7d8e210B3a871BfA7940b9Fd87B853a1aBA84fd) |
 | Agent ID registry the contract checks | [`0x60b9…022f`](https://bscscan.com/address/0x60b9262456de011f7d15a54cdd8c48baaa8b022f) |
 
-Projects, backings and the settlement of round 0 are added here as they happen. The site always shows the live state.
+### Round 1 results
+
+Round 1 closed at 03:00 UTC on 9 Dec 2026 with **8 listings and 14 free backings**. It was settled 13 minutes later by a listed builder, from Binance AI Pro on a phone, and **every winner collected their share**. Five listings had one backer or none, so they got nothing, as the rule says.
+
+| Listing | Backers | Matched |
+|---|---|---|
+| Hassan | 5 | 0.012105 BNB |
+| Niania | 4 | 0.007263 BNB |
+| TheGuyNextDoor | 3 | 0.003632 BNB |
+
+| What | Link |
+|---|---|
+| Round 1 settled (`finalize`) by Niania's owner from Binance AI Pro | [`0x85352f…f03c`](https://bscscan.com/tx/0x85352f0ec2f2701f3de1c48a0550696a419ab31b862e257665b952ebbfe6f03c) |
+| Niania collected (`withdraw`) | [`0x684357…852b`](https://bscscan.com/tx/0x684357d6b4d90d5c31aeecbf6f947f371b4ac016322bc3f12b227bb7ba7b852b) |
+| TheGuyNextDoor collected | [`0xc5d277…9563`](https://bscscan.com/tx/0xc5d277b4f6e8c71325761489ac5eb0fb0b2b27a6c70c4ac70ec0adbb32849563) |
+| Hassan collected | [`0xcbc954…0a57`](https://bscscan.com/tx/0xcbc954273561813ae80c50a2b0f07c2873b8c4fa93d22245091e02f65ea60a57) |
+| Round 0 had no listings: settled, its 0.002 BNB pool reclaimed by the funder (`refundPool`) and collected, from the Agentic Wallet | [`0x5fb918…b146`](https://bscscan.com/tx/0x5fb9188737e1e35f2e79afa67a8deb712b6aac1d43a970b620b6b12cafebb146), [`0x169f3d…5edd`](https://bscscan.com/tx/0x169f3d145ae35ae1bcd0d6f5b3ea7478ac6b1a7d2aeb477aa8220bc5da125edd), [`0x1ec909…23b7`](https://bscscan.com/tx/0x1ec909cb70f570602de67ed8eff0ea8863fc5d4891ae518e223082e729ad23b7) |
+
+At submission: **15 Agent ID holders** have used the contract, across **31 transactions**. The site always shows the live state.
 
 ## Screens
 
